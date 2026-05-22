@@ -1,0 +1,10 @@
+{
+    "learning_rate": 0.03549877750081731,
+    "max_depth": 5,
+    "gamma": 0.28907992865347626,
+    "min_child_weight": 9,
+    "subsample": 0.6566380293117892,
+    "colsample_bytree": 0.7577298952536622,
+    "scale_pos_weight": 2.4372251916815233,
+    "n_estimators": 979
+}
