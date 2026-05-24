@@ -55,7 +55,8 @@ class XGBoostPipeline:
                  calculate_shap: bool = True,
                  shap_background_size: int = None,
                  shap_eval_size: int = None,
-                 max_display_shap = None) -> None:
+                 max_display_shap = None,
+                 shap_eval_set: str = "test") -> None:
         """
         Args:
             data (pd.DataFrame): DataFrame original com os dados a serem utilizados.
@@ -81,6 +82,7 @@ class XGBoostPipeline:
             shap_background_size (int): Tamanho do background para o SHAP.
             shap_eval_size (int): Número de registros a terem os valores SHAP calculados.
             max_display_shap (int): Número máximo de features a ser exibido nos gráficos dos valores SHAP.
+            shap_eval_set (str): Em qual conjunto de dados o SHAP deve ser avaliado ("test" ou "train_val").
         """        
         self.data = data.copy()
         self.columns = columns
@@ -131,6 +133,7 @@ class XGBoostPipeline:
         self.shap_background_size = shap_background_size
         self.shap_eval_size = shap_eval_size
         self.max_display_shap = max_display_shap
+        self.shap_eval_set = shap_eval_set
 
 
     def run_pipeline(self) -> None:
@@ -730,6 +733,8 @@ class XGBoostPipeline:
 
         results = []
 
+        min_support = max(30, int(len(data_vals) * 0.01))
+
         # Para cada feature...
         for i, feature in enumerate(feature_names):
             # Vetores brutos
@@ -745,13 +750,27 @@ class XGBoostPipeline:
             except (ValueError, TypeError):
                 continue
 
-            # Pula se não tiver dados suficientes
-            if len(x_clean) < 2:
+            n_valid = len(x_clean)
+
+            # Se a feature tiver muito poucos dados, registramos o SHAP, mas zeramos as estatísticas
+            if n_valid < min_support:
+                results.append({
+                    "Feature": feature,
+                    "Consistency": 0.0,
+                    "Impact gap": 0.0,
+                    "Interaction ratio": 0.0,
+                    "Mean |SHAP|": np.mean(np.abs(phi_clean)) if n_valid > 0 else 0.0,
+                    "Support": f"{(n_valid / len(data_vals)) * 100:.2f}%"
+                })
                 continue
 
             ##### Correlação de Spearman (consistência da direção) #####
             # +1: Sempre que X sobe, SHAP sobe; -1: Sempre que X sobe, SHAP desce
-            corr, _ = spearmanr(x_clean, phi_clean)
+            corr, p_value = spearmanr(x_clean, phi_clean)
+
+            # Se a correlação for NaN ou não for estatisticamente significativa, zeramos
+            if np.isnan(corr) or p_value > 0.05:
+                corr = 0.0
 
             ##### Análise de Gap (impacto alto valor vs baixo valor) #####
 
@@ -800,11 +819,12 @@ class XGBoostPipeline:
 
             results.append({
                 "Feature": feature,
-                "Consistency (Spearman)": corr,
-                "Impact gap (high - low)": gap,
+                "Consistency": corr,
+                "Impact gap": gap,
                 "Interaction ratio": interaction_ratio,
                 # Importância global padrão
-                "Mean |SHAP|": np.mean(np.abs(phi_clean))
+                "Mean |SHAP|": np.mean(np.abs(phi_clean)),
+                "Support": f"{(n_valid / len(data_vals)) * 100:.2f}%"
             })
 
         # Formatando o resultado
@@ -857,7 +877,7 @@ class XGBoostPipeline:
                 # Encontrando os índices das colunas de correlação e impact gap para verificação
                 try:
                     idx_consistency = df_display.columns.get_loc("Consistency")
-                    idx_gap = df_display.columns.get_loc("Impact Gap")
+                    idx_gap = df_display.columns.get_loc("Impact gap")
                     idx_ratio = df_display.columns.get_loc("Interaction ratio")
                     idx_importance = df_display.columns.get_loc("Mean |SHAP|")
                 except KeyError:
@@ -979,12 +999,12 @@ class XGBoostPipeline:
         print("="*100)
 
 
-    def save_shap_values(self, test_subset: pd.DataFrame) -> None:
+    def save_shap_values(self, eval_subset: pd.DataFrame) -> None:
         """
         Método para salvar os valores SHAP calculados externamente.
 
         Args:
-            test_subset (pd.DataFrame): Subconjunto de teste sobre o qual os valores SHAP foram calculados.
+            eval_subset (pd.DataFrame): Subconjunto de teste sobre o qual os valores SHAP foram calculados.
         """
         if self.output_dir:
             try:
@@ -998,7 +1018,7 @@ class XGBoostPipeline:
                 df_shap_values = pd.DataFrame(
                     self.shap_results.values,
                     columns = self.shap_results.feature_names,
-                    index = test_subset.index
+                    index = eval_subset.index
                 )
 
                 csv_path = os.path.join(self.output_dir, "shap_values_raw.csv")
@@ -1009,12 +1029,9 @@ class XGBoostPipeline:
                 print(f"-> Erro ao salvar SHAP (pickle/CSV): {e}")
 
 
-    def apply_shap(self, eval_set: str = "test") -> None:
+    def apply_shap(self) -> None:
         """
         Método para calcular os valores SHAP no conjunto de teste e plotar os gráficos.
-
-        Args:
-            eval_set (str): Define qual conjunto de dados será avaliado pelo SHAP. Opções: "test" (padrão, visão sazonal) ou "train_val" (visão global).
         """
         print("="*100)
         print("Calculando valores SHAP...")
@@ -1036,10 +1053,10 @@ class XGBoostPipeline:
             background = self.train_and_val_data[0]
 
         # Selecionando a base de dados alvo
-        if eval_set == "test":
+        if self.shap_eval_set == "test":
             data_to_eval_X = self.test_data[0]
             data_to_eval_y = self.test_data[1]
-        elif eval_set == "train_val":
+        elif self.shap_eval_set == "train_val":
             data_to_eval_X = self.train_and_val_data[0]
             data_to_eval_y = self.train_and_val_data[1]
         else:
@@ -1049,7 +1066,7 @@ class XGBoostPipeline:
         # Se tiver passado um tamanho específico de conjunto de avaliação e ele for menor que o conjunto inteiro,
         # seleciona aleatoriamente do conjunto de teste
         if self.shap_eval_size and self.shap_eval_size < len(data_to_eval_X):
-            _, test_subset, _, _ = train_test_split(
+            _, eval_subset, _, _ = train_test_split(
                 data_to_eval_X,
                 data_to_eval_y,
                 test_size = self.shap_eval_size,
@@ -1058,14 +1075,14 @@ class XGBoostPipeline:
             )
         # Se não, usa o conjunto inteiro de teste
         else:
-            test_subset = data_to_eval_X
+            eval_subset = data_to_eval_X
 
         print("- Background size:", len(background))
-        print("- Evaluation size:", len(test_subset))
+        print("- Evaluation size:", len(eval_subset))
 
         # Forçando a conversão das colunas para float
         background_float = background.astype(float)
-        test_subset_float = test_subset.astype(float)
+        eval_subset_float = eval_subset.astype(float)
 
         # Criando o explainer
         explainer = shap.TreeExplainer(
@@ -1076,7 +1093,7 @@ class XGBoostPipeline:
         )
 
         # Calculando os valores SHAP
-        shap_values = explainer(test_subset_float)
+        shap_values = explainer(eval_subset_float)
 
         # Garantindo que o objeto tenha apenas a dimensão da classe positiva
         if len(shap_values.values.shape) == 3:
@@ -1104,7 +1121,7 @@ class XGBoostPipeline:
         self.plot_complex_interactions(df_analysis)
 
         # Salvando os valores SHAP
-        self.save_shap_values(test_subset)
+        self.save_shap_values(eval_subset)
 
         print("Cálculo dos valores SHAP concluído.")
         print("="*100)
