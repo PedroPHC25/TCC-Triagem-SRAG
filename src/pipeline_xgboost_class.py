@@ -54,7 +54,8 @@ class XGBoostPipeline:
                  threshold_optimization_strategy: ThresholdOptimizationPipeline = None,
                  calculate_shap: bool = True,
                  shap_background_size: int = None,
-                 shap_eval_size: int = None,
+                 shap_train_val_eval_size: int = None,
+                 shap_test_eval_size: int = None,
                  max_display_shap = None,
                  shap_eval_set: str = "test") -> None:
         """
@@ -131,7 +132,8 @@ class XGBoostPipeline:
 
         self.calculate_shap = calculate_shap
         self.shap_background_size = shap_background_size
-        self.shap_eval_size = shap_eval_size
+        self.shap_train_val_eval_size = shap_train_val_eval_size
+        self.shap_test_eval_size = shap_test_eval_size
         self.max_display_shap = max_display_shap
         self.shap_eval_set = shap_eval_set
 
@@ -1052,37 +1054,8 @@ class XGBoostPipeline:
         else:
             background = self.train_and_val_data[0]
 
-        # Selecionando a base de dados alvo
-        if self.shap_eval_set == "test":
-            data_to_eval_X = self.test_data[0]
-            data_to_eval_y = self.test_data[1]
-        elif self.shap_eval_set == "train_val":
-            data_to_eval_X = self.train_and_val_data[0]
-            data_to_eval_y = self.train_and_val_data[1]
-        else:
-            raise ValueError("O parâmetro eval_set deve ser 'test' ou 'train_val'.")
-
-        # Definindo o subset de avaliação
-        # Se tiver passado um tamanho específico de conjunto de avaliação e ele for menor que o conjunto inteiro,
-        # seleciona aleatoriamente do conjunto de teste
-        if self.shap_eval_size and self.shap_eval_size < len(data_to_eval_X):
-            _, eval_subset, _, _ = train_test_split(
-                data_to_eval_X,
-                data_to_eval_y,
-                test_size = self.shap_eval_size,
-                stratify = data_to_eval_y,
-                random_state = 42
-            )
-        # Se não, usa o conjunto inteiro de teste
-        else:
-            eval_subset = data_to_eval_X
-
-        print("- Background size:", len(background))
-        print("- Evaluation size:", len(eval_subset))
-
-        # Forçando a conversão das colunas para float
+        print(f"- Background size global: {len(background)}")
         background_float = background.astype(float)
-        eval_subset_float = eval_subset.astype(float)
 
         # Criando o explainer
         explainer = shap.TreeExplainer(
@@ -1092,36 +1065,89 @@ class XGBoostPipeline:
             model_output = "probability"
         )
 
-        # Calculando os valores SHAP
-        shap_values = explainer(eval_subset_float)
-
-        # Garantindo que o objeto tenha apenas a dimensão da classe positiva
-        if len(shap_values.values.shape) == 3:
-            shap_values = shap.Explanation(
-                values = shap_values.values[:, :, 1],
-                base_values = shap_values.base_values[:, 1] if len(shap_values.base_values.shape) > 1 else shap_values.base_values,
-                data = shap_values.data,
-                feature_names = shap_values.feature_names
-            )
-
-        # Salvando os resultados
         self.explainer = explainer
-        self.shap_results = shap_values
 
-        # Se não foi indicada nenhuma quantidade de features a ser plotada, mostra todas
-        if self.max_display_shap is None:
-            self.max_display_shap = self.X.shape[1]
+        # Definindo quais conjuntos serão processados
+        if self.shap_eval_set == "both":
+            eval_sets_to_run = ["train_val", "test"]
+        elif self.shap_eval_set in ["test", "train_val"]:
+            eval_sets_to_run = [self.shap_eval_set]
+        else:
+            raise ValueError("O parâmetro shap_eval_set deve ser 'test', 'train_val' ou 'both'.")
+        
+        original_output_dir = getattr(self, "output_dir", None)
 
-        # Plotando os gráficos
-        self.plot_scatter_shap()
-        self.plot_bar_shap()
+        for current_eval_set in eval_sets_to_run:
+            print(f"\n--- Iniciando análise SHAP para o conjunto: {current_eval_set.upper()} ---")
 
-        # Análise de consistência
-        df_analysis = self.analyze_shap_consistency()
-        self.plot_complex_interactions(df_analysis)
+            # Atualizando o diretório de saída temporariamente para as subpastas
+            if original_output_dir:
+                self.output_dir = os.path.join(original_output_dir, f"shap_{current_eval_set}")
+                os.makedirs(self.output_dir, exist_ok = True)
 
-        # Salvando os valores SHAP
-        self.save_shap_values(eval_subset)
+            # Selecionando a base de dados alvo
+            if current_eval_set == "test":
+                data_to_eval_X = self.test_data[0]
+                data_to_eval_y = self.test_data[1]
+            else:
+                data_to_eval_X = self.train_and_val_data[0]
+                data_to_eval_y = self.train_and_val_data[1]
 
-        print("Cálculo dos valores SHAP concluído.")
+            # Definindo o subset de avaliação
+            # Se tiver passado um tamanho específico de conjunto de avaliação e ele for menor que o conjunto inteiro,
+            # seleciona aleatoriamente do conjunto
+            if current_eval_set == "train_val":
+                shap_eval_size = self.shap_train_val_eval_size
+            else:
+                shap_eval_size = self.shap_test_eval_size
+
+            if shap_eval_size and shap_eval_size < len(data_to_eval_X):
+                _, eval_subset, _, _ = train_test_split(
+                    data_to_eval_X,
+                    data_to_eval_y,
+                    test_size = shap_eval_size,
+                    stratify = data_to_eval_y,
+                    random_state = 42
+                )
+            # Se não, usa o conjunto inteiro de teste
+            else:
+                eval_subset = data_to_eval_X
+
+            print(f"- Evaluation size ({current_eval_set}): {len(eval_subset)}")
+            eval_subset_float = eval_subset.astype(float)
+
+            # Calculando os valores SHAP
+            shap_values = explainer(eval_subset_float)
+
+            # Garantindo que o objeto tenha apenas a dimensão da classe positiva
+            if len(shap_values.values.shape) == 3:
+                shap_values = shap.Explanation(
+                    values = shap_values.values[:, :, 1],
+                    base_values = shap_values.base_values[:, 1] if len(shap_values.base_values.shape) > 1 else shap_values.base_values,
+                    data = shap_values.data,
+                    feature_names = shap_values.feature_names
+                )
+
+            # Salvando os resultados
+            self.shap_results = shap_values
+
+            # Se não foi indicada nenhuma quantidade de features a ser plotada, mostra todas
+            if self.max_display_shap is None:
+                self.max_display_shap = self.X.shape[1]
+
+            # Plotando os gráficos
+            self.plot_scatter_shap()
+            self.plot_bar_shap()
+
+            # Análise de consistência
+            df_analysis = self.analyze_shap_consistency()
+            self.plot_complex_interactions(df_analysis)
+
+            # Salvando os valores SHAP
+            self.save_shap_values(eval_subset)
+
+        if original_output_dir:
+            self.output_dir = original_output_dir
+
+        print("\nCálculo dos valores SHAP concluído para os conjuntos solicitados.")
         print("="*100)
