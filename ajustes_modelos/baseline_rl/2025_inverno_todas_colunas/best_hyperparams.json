@@ -1,0 +1,7 @@
+{
+    "C": 0.20047195826732997,
+    "scale_pos_weight": 1.7128524865588155,
+    "solver": "lbfgs",
+    "max_iter": 1000,
+    "eval_threshold": 0.3645228683440166
+}

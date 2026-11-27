@@ -1,0 +1,698 @@
+\documentclass[12pt, a4paper]{article}
+
+% Pacotes para idioma e codificação
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[portuguese]{babel}
+\usepackage[colorinlistoftodos]{todonotes}
+\usepackage{graphicx}
+
+% Pacote para a fonte Times New Roman
+\usepackage{mathptmx}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+
+\usepackage{float}
+
+% Configuração das margens conforme o roteiro (Top/Bottom 2.5cm, Left/Right 3cm)
+\usepackage[top=2.5cm, bottom=2.5cm, left=3cm, right=3cm]{geometry}
+
+% Configuração do espaçamento entre linhas (1.5)
+\usepackage{setspace}
+\onehalfspacing
+
+% Recuo do parágrafo (1cm)
+\usepackage{indentfirst}
+\setlength{\parindent}{1cm}
+
+% Pacote para formatar as citações e referências no padrão ABNT
+\usepackage[alf]{abntex2cite}
+
+\begin{document}
+
+% ---------------------------------------------------
+% CAPA
+% ---------------------------------------------------
+\begin{titlepage}
+    \begin{center}
+        FUNDAÇÃO GETULIO VARGAS\\[0.2cm]
+        ESCOLA DE MATEMÁTICA APLICADA - FGV/EMAP\\
+        CURSO DE GRADUAÇÃO EM CIÊNCIA DE DADOS E INTELIGÊNCIA ARTIFICIAL
+        
+        \vspace{6cm}
+        
+        \textbf{TRIAGEM DE SRAG: PREVISÃO DE ALTO RISCO COM XGBOOST, VALIDAÇÃO TEMPORAL E SELEÇÃO DE VARIÁVEIS POR SHAP}
+        
+        \vspace{4cm}
+        
+        \textbf{por\\[0.2cm]
+        Pedro Henrique Coterli}
+        
+        \vfill
+        
+        \textbf{Rio de Janeiro\\[0.2cm]
+        2026}
+    \end{center}
+\end{titlepage}
+
+% ---------------------------------------------------
+% FOLHA DE ROSTO
+% ---------------------------------------------------
+\newpage
+\thispagestyle{empty} % Sem numeração impressa, mas conta como página 1
+\setcounter{page}{1}
+
+\begin{center}
+    \textbf{FUNDAÇÃO GETULIO VARGAS\\[0.2cm]
+    ESCOLA DE MATEMÁTICA APLICADA - FGV/EMAP\\
+    CURSO DE GRADUAÇÃO EM CIÊNCIA DE DADOS E INTELIGÊNCIA ARTIFICIAL}
+    
+    \vspace{3cm}
+    
+    \textbf{TRIAGEM DE SRAG: PREVISÃO DE ALTO RISCO COM XGBOOST, VALIDAÇÃO TEMPORAL E SELEÇÃO DE VARIÁVEIS POR SHAP}
+    
+    \vspace{2cm}
+    
+    \begin{flushleft}
+        \textbf{``Declaro ser o único autor do presente Trabalho de Conclusão de Curso e ressalto que não recorri a qualquer forma de colaboração ou auxílio de terceiros para realizá-lo a não ser nos casos e para os fins autorizados pelo professor orientador''.}
+    \end{flushleft}
+    
+    \vspace{2cm}
+    
+    \rule{8cm}{0.5pt}\\
+    \textbf{Pedro Henrique Coterli}
+    
+    \vspace{1cm}
+    
+    \textbf{Orientador: Cláudio José Struchiner}
+    
+    \vfill
+    
+    \textbf{Rio de Janeiro\\[0.2cm]
+    2026}
+\end{center}
+
+% ---------------------------------------------------
+% FOLHA DE APROVAÇÃO
+% ---------------------------------------------------
+\newpage
+\thispagestyle{empty}
+
+\begin{center}
+    \textbf{PEDRO HENRIQUE COTERLI}
+    
+    \vspace{3cm}
+    
+    \textbf{TRIAGEM DE SRAG: PREVISÃO DE ALTO RISCO COM XGBOOST, VALIDAÇÃO TEMPORAL E SELEÇÃO DE VARIÁVEIS POR SHAP}
+    
+    \vspace{3cm}
+
+    \begin{flushright}
+    \begin{minipage}{0.5\textwidth}
+        \normalsize
+        Trabalho de Conclusão de Curso apresentado à Escola de Matemática Aplicada - FGV/EMAP como requisito parcial para a obtenção do grau de Bacharel em Ciência de Dados e Inteligência Artificial.
+    \end{minipage}
+    \end{flushright}
+    
+    \vspace{4cm}
+    
+    \begin{center}
+        Aprovado em \_\_\_\_\_\_ de \_\_\_\_\_\_\_\_\_\_\_\_\_\_\_ de \_\_\_\_\_\_\_\_\_\\[0.5cm]
+        Grau atribuído ao Trabalho de Conclusão de Curso: \_\_\_\_\_ de \_\_\_\_\_
+    \end{center}
+    
+    \vspace{4cm}
+    
+    \rule{10cm}{0.5pt}\\
+    \textbf{Professor Orientador: Cláudio José Struchiner\\
+    Escola de Matemática Aplicada - FGV/EMAP\\
+    Fundação Getulio Vargas}
+    
+\end{center}
+
+% ---------------------------------------------------
+% AGRADECIMENTOS (RASCUNHO)
+% ---------------------------------------------------
+\newpage
+\thispagestyle{empty}
+
+\begin{center}
+    \textbf{AGRADECIMENTOS}
+\end{center}
+
+\vspace{1cm}
+
+Agradeço, em primeiro lugar, à minha família e, em especial, aos meus pais, Marcio e Rosimar, pelo apoio incondicional, pela paciência e pelo incentivo constante que tornaram possível a realização desta trajetória.
+
+Agradeço à FGV EMAp e a todo o seu corpo docente pela formação sólida e exigente ao longo da graduação em Ciência de Dados e Inteligência Artificial. Em especial, manifesto minha profunda gratidão ao CDMC, pelo suporte e pela concessão da bolsa que viabilizou minha formação acadêmica e abriu portas fundamentais para o meu desenvolvimento.
+
+Aos meus amigos e colegas de turma, obrigado pela parceria nos estudos, pelas trocas de ideias e por tornarem a caminhada até aqui mais leve e marcante.
+
+Por fim, agradeço ao meu orientador, Professor Struchiner, pela orientação atenta, pelas discussões enriquecedoras e, sobretudo, pela confiança e pela oportunidade de seguir no ramo da pesquisa ao seu lado.
+
+% ---------------------------------------------------
+% RESUMO
+% ---------------------------------------------------
+\newpage
+\thispagestyle{empty}
+
+\begin{center}
+    \textbf{RESUMO}
+\end{center}
+
+\vspace{0.8cm}
+
+\begin{singlespace}
+\noindent
+A Síndrome Respiratória Aguda Grave (SRAG) impõe forte pressão sobre os leitos de UTI no Brasil, demandando ferramentas eficientes de triagem na admissão hospitalar. Este trabalho desenvolve um modelo preditivo auditável para identificar pacientes com alto risco de agravamento (internação em UTI ou óbito) a partir de variáveis disponíveis na notificação inicial. Utilizaram-se 768.416 registros filtrados do sistema SIVEP-Gripe (2023--2025), estruturados em 46 variáveis preditoras (62 colunas após codificação \textit{one-hot}), preservando os dados ausentes como sinal informativo para o algoritmo \textit{eXtreme Gradient Boosting} (XGBoost). Os hiperparâmetros foram otimizados via \textit{Optuna} (maximizando a PR-AUC) sob validação temporal \textit{Walk-Forward} nas quatro estações de 2025, com limiar definido pelo F1-Score. Valores SHAP (\textit{TreeExplainer} intervencionista) foram empregados para explicabilidade local e seleção de atributos, descartando variáveis com impacto absoluto médio inferior a 0,01. Nos testes de 2025, o modelo completo alcançou PR-AUC média de 0,5095, AUC-ROC de 0,7065 e \textit{recall} de 75,55\%, com ordenação monotônica de risco entre decis. A seleção via SHAP reduziu o modelo para 17 a 19 colunas --- revelando um núcleo comum de 15 variáveis liderado por saturação de oxigênio e idade ---, com perda contida na PR-AUC (1,9 a 2,5 pontos percentuais) e \textit{recall} acima de 69\%. O \textit{pipeline} viabiliza uma ferramenta mais enxuta e auditável para o SUS, cujos escores devem ser interpretados como ranqueamento de risco sob supervisão clínica.
+
+\vspace{0.8cm}
+\noindent
+\textbf{Palavras-chave:} Síndrome Respiratória Aguda Grave; XGBoost; Validação temporal; SHAP; Triagem hospitalar; Inteligência Artificial Explicável.
+\end{singlespace}
+
+% ---------------------------------------------------
+% ABSTRACT
+% ---------------------------------------------------
+\newpage
+\thispagestyle{empty}
+
+\begin{center}
+    \textbf{ABSTRACT}
+\end{center}
+
+\vspace{0.8cm}
+
+\begin{singlespace}
+\noindent
+Severe Acute Respiratory Illness (SARI) places substantial pressure on ICU capacity in Brazil, requiring effective triage tools at hospital admission. This study develops an auditable predictive model to identify patients at high risk of clinical deterioration (ICU admission or death) using only variables available at initial notification. Modeling was performed on 768,416 filtered records from the SIVEP-Gripe system (2023--2025), comprising 46 predictors (62 columns after one-hot encoding), with missing values preserved as informative signals for the eXtreme Gradient Boosting (XGBoost) algorithm. Hyperparameters were tuned via Optuna (maximizing PR-AUC) under a Walk-Forward temporal validation framework across the four seasons of 2025, with decision thresholds chosen by maximizing the F1-Score. SHAP values (interventional TreeExplainer) were used for local explainability and feature selection, discarding predictors with a mean absolute probability impact below 0.01. Across the 2025 test windows, the full model achieved a mean PR-AUC of 0.5095, an AUC-ROC of 0.7065, and a recall of 75.55\%, showing monotonic risk ranking across deciles. SHAP-based selection compressed the model to 17--19 columns---uncovering a stable core of 15 features led by oxygen saturation and age---incurring a modest PR-AUC drop (1.9 to 2.5 percentage points) while keeping recall above 69\%. This pipeline enables a leaner, auditable triage tool for Brazil's Unified Health System (SUS), whose scores should be interpreted as risk rankings under clinical oversight.
+
+\vspace{0.8cm}
+\noindent
+\textbf{Keywords:} Severe Acute Respiratory Illness; XGBoost; Temporal validation; SHAP; Hospital triage; Explainable Artificial Intelligence.
+\end{singlespace}
+
+% ---------------------------------------------------
+% LISTA DE ILUSTRAÇÕES
+% ---------------------------------------------------
+\newpage
+\thispagestyle{empty}
+\renewcommand{\listfigurename}{Lista de Ilustrações}
+\listoffigures
+
+% ---------------------------------------------------
+% LISTA DE TABELAS
+% ---------------------------------------------------
+\newpage
+\thispagestyle{empty}
+\renewcommand{\listtablename}{Lista de Tabelas}
+\listoftables
+
+% ---------------------------------------------------
+% SUMÁRIO
+% ---------------------------------------------------
+\newpage
+\thispagestyle{empty} 
+
+\renewcommand{\contentsname}{Sumário}
+
+\tableofcontents
+
+% ---------------------------------------------------
+% ELEMENTOS TEXTUAIS
+% ---------------------------------------------------
+\newpage
+\pagestyle{plain} 
+
+\section{Introdução}
+
+A Síndrome Respiratória Aguda Grave (SRAG) é um dos maiores desafios para a saúde pública no Brasil, exigindo internações rápidas e gerando forte pressão sobre a ocupação de leitos de UTI. Diante disso, este estudo apresenta o desenvolvimento de um modelo preditivo para identificar, logo na admissão hospitalar, quais pacientes têm maior risco de evoluir para casos graves ou óbito. O objetivo é fornecer uma ferramenta de triagem que apoie a tomada de decisão clínica e ajude a otimizar a gestão de recursos hospitalares.
+
+O núcleo do trabalho baseia-se na construção de um modelo utilizando o algoritmo \textit{eXtreme Gradient Boosting} (XGBoost), ajustado sobre dados históricos do sistema SIVEP-Gripe. A escolha desse algoritmo se justifica pelo desempenho consistentemente superior de modelos baseados em árvores em dados tabulares, observado em benchmarks recentes \cite{grinsztajn2022tree}, além da sua capacidade de lidar de forma nativa com os desafios típicos de bases de saúde pública, como a alta quantidade de informações faltantes, além de oferecer mecanismos de ponderação para o desbalanceamento de classes. A partir de variáveis registradas na notificação --- como idade e sintomas iniciais ---, o modelo busca mapear padrões para gerar uma estimativa de risco para cada paciente.
+
+O trabalho contemplou o uso de técnicas de interpretabilidade via valores SHAP (\textit{SHapley Additive exPlanations}). Essa abordagem atuou não apenas de forma complementar, mas como um motor analítico central para explicar as decisões tomadas pelo algoritmo e orientar a seleção de variáveis. Isso torna a ferramenta mais transparente para os profissionais de saúde e permite simplificar o volume de dados necessários no atendimento diário do Sistema Único de Saúde (SUS) para a aplicação do modelo.
+
+Para atingir os objetivos propostos, o restante deste trabalho está estruturado da seguinte forma: a Seção 2 apresenta a Revisão da Literatura, detalhando o estado da arte da predição de desfechos respiratórios no Brasil e a importância da inteligência artificial explicável na medicina. A Seção 3 constrói a Fundamentação Teórica, fornecendo a base matemática do algoritmo XGBoost, os métodos de otimização de hiperparâmetros e os princípios dos valores SHAP. A Seção 4 detalha a Metodologia e a Implementação Computacional, descrevendo o tratamento da base de dados SIVEP-Gripe, a arquitetura de validação \textit{Walk-Forward} e o pipeline de seleção de atributos. Na Seção 5, são reportados os Resultados, incluindo o desempenho preditivo consolidado, o impacto do corte de variáveis e a análise da explicabilidade local. A Seção 6 traz a Discussão, interpretando os principais achados, o papel preditivo dos dados faltantes, a interpretação algorítmica via SHAP e as limitações do estudo. Por fim, a Seção 7 apresenta a Conclusão, sintetizando o impacto operacional do modelo simplificado para as rotinas de triagem do SUS.
+
+% ===================================================
+\newpage
+\section{Revisão da Literatura}
+% ===================================================
+
+A aplicação de técnicas de \textit{Machine Learning} na área de saúde tem crescido substancialmente, especialmente na estratificação de risco e no apoio à decisão clínica. Na previsão de desfechos em síndromes respiratórias, como a SRAG, o aprendizado de máquina destaca-se pela sua capacidade de mapear interações não lineares e lidar com a alta dimensionalidade de dados que caracteriza os cenários de emergência médica.
+
+No tratamento de dados tabulares hospitalares, a literatura científica recente tem consolidado algoritmos baseados em conjuntos de árvores (\textit{ensembles}), em particular o \textit{eXtreme Gradient Boosting} (XGBoost) \cite{chen2016xgboost}. No contexto de bases de saúde pública, o XGBoost demonstra grande utilidade por lidar de forma nativa com dados faltantes. Na triagem médica, a ausência de um dado frequentemente carrega um sinal clínico inerente ao fluxo de atendimento, uma nuance que a arquitetura do algoritmo consegue assimilar durante o treinamento.
+
+No cenário brasileiro, o uso do banco de dados SIVEP-Gripe \cite{sivepgripe} aliado ao aprendizado de máquina tem se mostrado promissor. Um estudo de abrangência nacional avaliou 231.112 registros de pacientes hospitalizados com COVID-19 e sugeriu a eficácia do XGBoost, alcançando uma Área Sob a Curva ROC (AUC-ROC) de 0,813 na predição de mortalidade \cite{baqui2021}. O emprego da explicabilidade algorítmica, realizada por meio de métodos de importância global por permutação de variáveis, permitiu aos autores revelar que fatores socioeconômicos, demográficos e estruturais possuem impacto crítico no desfecho, evidenciando, por exemplo, a disparidade de infraestrutura entre as redes pública e privada de saúde \cite{baqui2021}. Vale ressaltar que os autores utilizaram uma divisão aleatória dos dados para separar os conjuntos de treino e teste, estratégia comum na literatura, mas que abre espaço para a adoção de desenhos de validação cronológica mais rigorosos.
+
+Além de análises macro, um estudo com recorte regional e temporal corrobora a flexibilidade preditiva do XGBoost em cenários locais. A pesquisa avaliando pacientes diagnosticados com COVID-19 internados em hospitais de Londrina, no Sul do Brasil, indicou que o modelo atingiu a métrica de AUC-ROC de 0,90 na predição de mortalidade \cite{artigo_londrina}. Ademais, por meio de análise de redes, a pesquisa sugeriu que a coocorrência de diabetes e doenças cardíacas pode atuar como uma combinação crítica no agravamento da doença \cite{artigo_londrina}. É importante contextualizar que o modelo construído por esse estudo utilizou a admissão na UTI e o suporte ventilatório invasivo como atributos preditores na entrada do modelo; isso justifica o AUC elevado, contudo estabelece um parâmetro de desempenho não comparável diretamente a abordagens de triagem na admissão em que tais eventos compõem o próprio desfecho a ser previsto.
+
+Apesar de sua alta capacidade preditiva, algoritmos baseados em conjuntos de árvores podem ser opacos e de difícil interpretação devido à complexidade gerada pela combinação de inúmeras árvores. Para garantir a transparência exigida no ambiente médico, tanto a nível global quanto a nível local, a integração de métodos de Inteligência Artificial Explicável (XAI) tornou-se indispensável, com amplo destaque na literatura recente para o método SHAP (\textit{SHapley Additive exPlanations}) \cite{lundberg2017unified, lundberg2020local}.
+
+A aplicação prática dessa explicabilidade no contexto brasileiro já tem demonstrado resultados expressivos na auditoria de modelos clínicos. O próprio estudo focado em hospitais de Londrina utilizou o SHAP para revelar a importância do status de suporte ventilatório, da admissão na UTI e da idade como preditores fundamentais de mortalidade por COVID-19 \cite{artigo_londrina}. Da mesma forma, abordagens recentes focadas na previsão de hospitalização prolongada, utilizando registros de abrangência nacional do SIVEP-Gripe de 2024 (englobando múltiplas etiologias de SRAG), também aplicaram o método \cite{artigo_plos}. Ao processar variáveis disponíveis no momento da admissão e alcançar um AUC-ROC aproximado de 0,65, a análise via SHAP desse estudo identificou que asma, idade, saturação de oxigênio e a região geográfica da notificação são os preditores mais influentes para o tempo de internação \cite{artigo_plos}. Cabe destacar que os autores criaram \textit{flags} de dados faltantes para preservar o sinal de ausência na ficha médica, o que dialoga diretamente com as práticas de modelagem sensíveis à rotina hospitalar.
+
+Este trabalho baseia-se nessas evidências para propor diferenciais metodológicos. Considerando que a literatura recente já tem incorporado bases nacionais e o espectro amplo de SRAG \cite{artigo_plos}, o presente projeto inova ao estruturar a ferramenta preditiva em torno de três pilares fundamentais: (i) a aplicação estrita de uma arquitetura de validação \textit{Walk-Forward}, superando a quebra de temporalidade gerada por divisões aleatórias; (ii) a utilização de um desfecho composto (UTI ou óbito) projetado a partir de variáveis registradas na notificação, sem usar UTI ou ventilação como preditores; e (iii) o uso de técnicas de explicabilidade (SHAP) como um motor analítico ativo para selecionar atributos. O objetivo final é consolidar um modelo preditivo que preserve o seu desempenho de ordenação de risco ao mesmo tempo em que reduz a carga de preenchimento exigida das equipes de saúde.
+
+\newpage
+\section{Fundamentação Teórica}
+
+Esta seção apresenta os conceitos matemáticos e algorítmicos que baseiam o modelo preditivo. O foco está no funcionamento do algoritmo XGBoost, nas técnicas para otimizar seus parâmetros e na teoria que fundamenta a explicabilidade da inteligência artificial através do método SHAP.
+
+\subsection{O Algoritmo XGBoost}
+
+O \textit{eXtreme Gradient Boosting} (XGBoost) é considerado um dos algoritmos mais eficientes de aprendizado de máquina para dados em formato de tabela. Ele funciona construindo um modelo em etapas, usando uma técnica chamada \textit{gradient tree boosting}. Na prática, a predição final não é feita por uma única regra, mas pela soma dos resultados de várias árvores de decisão. Matematicamente, a predição $\hat{y}_i$ para um paciente com características $x_i$ é dada por:
+
+\begin{equation}
+\hat{y}_i = \sum_{k=1}^K f_k(x_i)
+\end{equation}
+
+Na classificação binária, essa soma corresponde ao \textit{log-odds} do desfecho, e a probabilidade estimada é obtida pela função logística, $\hat{p}_i = \sigma(\hat{y}_i) = 1/(1 + e^{-\hat{y}_i})$. As contribuições SHAP reportadas neste trabalho são expressas nessa escala de probabilidade.
+
+O diferencial do \textit{Gradient Boosting} é que ele aprende com os próprios erros. A cada passo $t$, o algoritmo cria uma nova árvore focada em corrigir as falhas cometidas pelo conjunto das árvores anteriores. Para encontrar a melhor árvore em cada etapa, o modelo busca minimizar uma função objetivo que mede a diferença entre a predição e o resultado real da observação, utilizando uma expansão de Taylor de segunda ordem para otimizar o cálculo. A função objetivo aproximada é:
+
+\begin{equation}
+\tilde{\mathcal{L}}^{(t)} \approx \sum_{i=1}^n \left[ g_i f_t(x_i) + \frac{1}{2} h_i f_t^2(x_i) \right] + \gamma T + \frac{1}{2} \lambda \sum_{j=1}^T w_j^2
+\end{equation}
+
+Nesta equação, $g_i$ (gradiente) e $h_i$ (hessiana) representam a direção e a curvatura do erro cometido até o momento. Além de focar no erro, o XGBoost possui mecanismos internos de regularização (os hiperparâmetros $\gamma$ e $\lambda$), que controlam o número de folhas $T$ e seus pesos $w_j$, evitando que as árvores se tornem complexas demais (\textit{overfitting}). A implementação oficial do algoritmo também permite lidar com bases de dados desbalanceadas por meio de parâmetros estruturais (como o \texttt{scale\_pos\_weight}), que aplicam um peso maior aos gradientes e hessianas durante o treinamento da classe minoritária.
+
+Ademais, o XGBoost sabe lidar nativamente com dados faltantes através do mecanismo de \textit{sparsity-aware split} \cite{chen2016xgboost}. No contexto de triagens hospitalares, isso se mostra particularmente útil, pois a ausência de dados pode carregar um sinal comportamental ou clínico implícito da rotina de atendimento. O algoritmo não exige que espaços vazios sejam preenchidos artificialmente; em vez disso, em cada divisão ele testa enviar os registros com valor ausente para o ramo da esquerda ou da direita e aprende, a partir dos dados, a direção padrão que maximiza a redução da
+função de perda decorrente da divisão:
+
+\begin{equation}
+\mathcal{L}_{split} = \frac{1}{2} \left[ \frac{G_L^2}{H_L+\lambda} + \frac{G_R^2}{H_R+\lambda} - \frac{(G_L+G_R)^2}{H_L+H_R+\lambda} \right] - \gamma
+\end{equation}
+
+\noindent
+onde $G$ e $H$ representam as somas dos gradientes e hessianas nos ramos da esquerda ($L$)
+e direita ($R$). Essa expressão corresponde à diferença entre as pontuações de estrutura
+(\textit{structure scores}) dos nós resultantes e do nó original \cite{chen2016xgboost}.
+
+\subsection{Otimização de Hiperparâmetros}
+
+Para que o modelo atinja seu potencial, é preciso ajustar seus hiperparâmetros. Para isso, este trabalho utilizou a Otimização Bayesiana através da estrutura computacional \textit{Optuna} \cite{akiba2019optuna}.
+
+O método utilizado pelo sistema, chamado \textit{Tree-structured Parzen Estimator} (TPE) \cite{bergstra2011algorithms}, funciona analisando o histórico dos testes anteriores. Ele divide os resultados passados entre os de melhor e pior desempenho e constrói estimativas de probabilidade. Com isso, o algoritmo consegue abandonar rapidamente regiões do espaço de busca que apresentam combinações ineficazes e foca o poder de processamento nas configurações com maior chance de sucesso.
+
+Para limitar o custo de cada tentativa, o número de árvores (até 1.000) foi controlado por parada antecipada: o treinamento era interrompido após 30 rodadas sem melhora do PR-AUC no conjunto de validação.
+
+\subsection{Valores SHAP e Interpretabilidade}
+
+Modelos baseados em centenas de árvores costumam ser considerados ``caixas-pretas'' por sua alta não linearidade. Para trazer a transparência exigida na medicina, adotou-se o método SHAP (\textit{SHapley Additive exPlanations}), fundamentado na teoria dos jogos cooperativos \cite{lundberg2017unified}.
+
+Na analogia dessa teoria, a predição do risco do paciente é o ``jogo'', e as variáveis médicas são os ``jogadores''. O método mensura a contribuição marginal de cada variável $i$ para o resultado final utilizando a fórmula clássica do Valor de Shapley:
+
+\begin{equation}
+\phi_i = \sum_{S \subseteq N \setminus \{i\}} \frac{|S|! (M - |S| - 1)!}{M!} [v(S \cup \{i\}) - v(S)]
+\end{equation}
+
+Nesta equação, $\phi_i$ é o impacto final atribuído à variável, $N$ representa todas as $M$ variáveis do modelo, $S$ é um subconjunto de variáveis avaliadas juntas (coalizão), e $v(S)$ é a predição baseada apenas nos dados conhecidos desse subconjunto, onde as variáveis fora de $S$ são substituídas por valores amostrados de um conjunto de fundo.
+
+A consistência desse método reside em propriedades teóricas fundamentais, como a precisão local (\textit{local accuracy}) \cite{lundberg2017unified}. Ela determina que a soma das contribuições de todas as variáveis explica perfeitamente a diferença entre a predição final do paciente $f(x)$ e a predição média do modelo sobre o conjunto de fundo $\mathbb{E}[f(X)]$:
+
+\begin{equation}
+\sum_{i=1}^M \phi_i = f(x) - \mathbb{E}[f(X)]
+\end{equation}
+
+Outra propriedade teórica fundamental que o SHAP herda da teoria de Shapley é a do jogador nulo: se uma variável não altera a predição em nenhum cenário concebível, sua contribuição é rigorosamente zero. Embora essa garantia matemática seja restrita a contribuições exatamente nulas --- e uma média de valor absoluto SHAP baixa não garanta irrelevância isolada, já que atributos correlacionados podem capturar o mesmo sinal ---, essa fundamentação oferece a motivação teórica para utilizar o impacto do SHAP como uma heurística de seleção e descarte de variáveis menos influentes.
+
+Como calcular a equação exata para todas as combinações de sintomas possíveis exigiria um esforço computacional exponencial, o método empregado para a implementação foi o algoritmo \textit{TreeExplainer} \cite{lundberg2020local}. Criado especificamente para modelos baseados em árvores, ele reduz drasticamente o tempo de processamento. Em vez de aproximações probabilísticas e sorteios, o algoritmo calcula as importâncias exatas (em relação ao conjunto de fundo utilizado) de forma determinística simulando os caminhos de decisão internos das árvores \cite{lundberg2020local}. Essa mecânica, integrada ao tratamento nativo de dados ausentes, fundamenta a auditoria das decisões do modelo preditivo.
+
+\newpage
+\section{Metodologia e Implementação Computacional}
+
+Esta seção detalha as etapas práticas do projeto: o preparo e a escolha dos dados, o respeito à cronologia dos surtos, o ajuste do algoritmo e a técnica aplicada para reduzir o número de informações exigidas pela ferramenta.
+
+\subsection{Base de Dados e a Variável de Risco}
+
+O projeto utilizou o banco de dados SIVEP-Gripe filtrando as internações por Síndrome Respiratória Aguda Grave (SRAG) entre 2023 e 2025, garantindo que o modelo aprenda com o comportamento recente das doenças virais. Para garantir a consistência da modelagem e o foco na triagem de admissão (ver Apêndice B), foram excluídos os casos de infecção nosocomial (\texttt{NOSOCOMIAL = 1}), bem como registros em que a evolução clínica (óbito ou cura) ou o status de internação em UTI eram ignorados ou deixados em branco, e pacientes categorizados com óbito por outras causas (\texttt{EVOLUCAO = 3}).
+
+O conjunto inicial de 46 variáveis de entrada (ver Apêndice A) passou por um pré-processamento focado em padronização: marcações numéricas indicando ``ignorado'' (frequentemente o valor 9) foram convertidas para valores nulos (NaN), e atributos categóricos nominais, como região geográfica e raça, foram convertidos através de codificação \textit{one-hot}.
+
+O objetivo do modelo é classificar os pacientes na variável alvo \texttt{ALTO\_RISCO}, um desfecho composto dividido em duas categorias:
+\begin{itemize}
+    \item \textbf{Baixo risco (0):} Pacientes que se recuperaram ou precisaram apenas de enfermaria comum.
+    \item \textbf{Alto risco (1):} Pacientes que agravaram, exigindo internação em UTI, ou que evoluíram para óbito.
+\end{itemize}
+
+Como a maioria das internações não exige UTI, a base de dados apresenta um moderado desbalanceamento. A Figura \ref{fig:evolucao_risco} ilustra o comportamento dessa proporção de casos graves ao longo das semanas epidemiológicas do período analisado.
+
+\begin{figure}[htb]
+    \centering
+    \includegraphics[width=\textwidth]{imagens/alto_risco.png}
+    \caption{Evolução da proporção de casos de alto risco (\texttt{ALTO\_RISCO} = 1) por semana epidemiológica entre 2023 e 2025.}
+    \label{fig:evolucao_risco}
+\end{figure}
+
+Conforme observado no gráfico, a taxa de agravamento apresenta pequenas flutuações sazonais ao longo do tempo, mas a classe de alto risco mantém-se consistentemente como a minoria. A proporção de pacientes críticos varia entre aproximadamente 28\% e 40\% do total de internações semanais. É esse desbalanceamento estrutural contínuo que guiou a escolha de métricas e parâmetros de penalização mais adiante, evitando que o algoritmo ignorasse os casos mais graves.
+
+\subsection{O Papel Preditivo dos Dados Faltantes}
+
+Na rotina da modelagem preditiva, informações faltantes costumam ser preenchidas artificialmente com métodos de imputação, como o uso da média. Neste trabalho, essa técnica foi deliberadamente descartada para preservar o sinal clínico contido na própria ausência do dado, um cenário classificado na literatura estatística de predição como ausência informativa \cite{sperrin2020missing}.
+
+No contexto do dicionário de dados do SIVEP-Gripe \cite{sivep_dicionario}, a falta de preenchimento frequentemente obedece a uma lógica estrutural do sistema. Por exemplo, campos específicos de comorbidade (como \texttt{CARDIOPATI} ou \texttt{DIABETES}) só são habilitados ou exigidos se a variável indicadora geral de fator de risco (\texttt{FATOR\_RISC}) for marcada positivamente.
+
+Como ilustrado na Figura \ref{fig:mnar_cardiopatia}, a categoria ``Não informado'' pode refletir em grande parte uma ausência estrutural: o paciente não possui fator de risco declarado, logo a opção específica não é preenchida, o que possui uma associação clara com um desfecho de baixo risco. Manter esses valores de comorbidade como nulos (NaN) é uma abordagem adequada, permitindo que o XGBoost extraia o máximo de valor preditivo dessa dinâmica utilizando sua capacidade nativa de separação de dados ausentes, mesmo considerando a redundância gerada pelo fato de que a informação principal já está em grande parte embutida na variável \texttt{FATOR\_RISC}.
+
+\begin{figure}[htb]
+    \centering
+    \includegraphics[width=\textwidth]{imagens/mnar_cardiopatia.png}
+    \caption[Distribuição dos desfechos conforme o preenchimento da variável de cardiopatia]{Distribuição dos desfechos conforme o preenchimento da variável de cardiopatia. A ausência estrutural do dado (``Não informado'') está associada ao baixo risco.}
+    \label{fig:mnar_cardiopatia}
+\end{figure}
+
+\subsection{Validação Temporal (Walk-Forward)}
+
+Para simular o cenário real de triagem, onde o modelo não tem acesso aos dados do futuro, implementou-se a validação cronológica \textit{Walk-Forward Cross-Validation}. O ano de 2025 foi definido respeitando o calendário climatológico (com a janela do verão se iniciando em dezembro de 2024).
+
+Para testar o modelo em uma determinada estação do ano (ex: inverno de 2025), o pipeline opera da seguinte forma:
+\begin{itemize}
+    \item \textbf{Teste:} Avalia o desempenho final na estação alvo (inverno de 2025).
+    \item \textbf{Validação:} Ajusta os hiperparâmetros, avalia a parada antecipada e escolhe o limiar de decisão olhando exclusivamente para as duas estações anteriores (outono e verão de 2025).
+    \item \textbf{Treino:} Aprende os padrões iniciais olhando para um ano inteiro (4 estações) imediatamente antes do período de validação.
+\end{itemize}
+
+Definidos os hiperparâmetros e o limiar, o modelo final é retreinado nas quatro estações
+imediatamente anteriores à estação de teste (que incluem o período de validação) e então
+aplicado ao teste. Como o modelo é sempre avaliado em um período posterior a todos os dados
+usados em seu ajuste, esse desenho aproxima as condições reais de uso e permite estimar o
+desempenho diante de mudanças graduais no comportamento da doença (\textit{concept drift}),
+bem como observar sua variação entre as estações de 2025.
+
+\subsection{Ajuste Fino e Escolha do Limiar}
+
+Para priorizar o acerto nos pacientes graves (minoria), a métrica de avaliação e otimização selecionada foi a \textit{Average Precision} (PR-AUC), que mensura a capacidade do modelo de ordenar adequadamente os casos críticos. A modelagem foi conduzida em linguagem Python.
+
+O ajuste de hiperparâmetros foi executado durante 50 tentativas (\textit{trials}) para os modelos completos e durante 100 tentativas para os modelos reduzidos, na estrutura de busca descrita pela Tabela \ref{tab:espaco_optuna}. Para lidar com o desbalanceamento estrutural dos dados, o parâmetro \texttt{scale\_pos\_weight} não foi fixado, mas sim otimizado em torno da proporção natural entre amostras negativas e positivas no conjunto de treino.
+
+\begin{table}[H]
+    \centering
+    \caption{Espaço de busca dos hiperparâmetros do XGBoost otimizados via Optuna.}
+    \vspace{0.2cm}
+    \begin{tabular}{lc}
+        \hline
+        \textbf{Hiperparâmetro} & \textbf{Faixa de Busca} \\
+        \hline
+        \texttt{learning\_rate} & [0,01; 0,3], em escala logarítmica \\
+        \texttt{max\_depth} & [2; 5] \\
+        \texttt{gamma} & [0,1; 1], em escala logarítmica \\
+        \texttt{min\_child\_weight} & [5; 10] \\
+        \texttt{subsample} & [0,5; 0,8] \\
+        \texttt{colsample\_bytree} & [0,6; 0,8] \\
+        \texttt{scale\_pos\_weight} & 0,8 a 1,2 $\times$ (negativos/positivos do treino) \\
+        \hline
+    \end{tabular}
+    \label{tab:espaco_optuna}
+\end{table}
+
+A decisão de acionar o alarme de ``alto risco'' não utilizou o corte padrão de 50\%: o limiar foi escolhido no conjunto de validação como aquele que maximiza o F1-Score, equilibrando precisão e sensibilidade.
+
+\subsection{Redução de Variáveis usando SHAP}
+
+O modelo original foi construído sobre 46 variáveis preditoras (62 colunas após a codificação one-hot), o que implicaria uma carga de coleta considerável no ambiente hospitalar. Para criar uma versão enxuta da ferramenta, empregou-se o impacto global calculado pelo SHAP como um filtro de atributos.
+
+A extração das importâncias utilizou o algoritmo \textit{TreeExplainer} configurado em sua abordagem intervencionista (\textit{interventional mode}). Foi extraída uma amostra estratificada de até 10.000 registros do conjunto de retreino (as quatro estações anteriores ao teste) como dados de fundo (\textit{background dataset}) para quebrar as dependências internas entre as variáveis. Adicionalmente, a explicação foi solicitada no formato de probabilidade (\texttt{model\_output="probability"}).
+
+Calculou-se a média absoluta do valor SHAP de cada variável sobre essa amostra. Em seguida, toda variável cujo impacto decisório médio na probabilidade final fosse inferior a 0,01 (1 ponto percentual) foi descartada; esse corte
+foi definido neste trabalho como critério prático de parcimônia. Após essa seleção, o modelo reduzido foi submetido a uma nova rodada completa de otimização de hiperparâmetros e nova escolha do limiar. O resultado desse processo foi um algoritmo que reduz a carga de preenchimento na linha de frente, com perda contida de desempenho.
+
+% ===================================================
+\newpage
+\section{Resultados}
+
+Esta seção apresenta os resultados da modelagem preditiva. Inicialmente, expõe-se o desempenho global do modelo completo sob a validação temporal \textit{Walk-Forward} de 2025 e a sua calibração de risco. Em seguida, avalia-se o impacto da seleção de variáveis orientada por explicabilidade (SHAP), contrastando a eficácia do modelo enxuto. Por fim, detalha-se o núcleo de variáveis retidas e a explicabilidade local via estudos de caso clínicos.
+
+\subsection{Desempenho Preditivo Global}
+
+O modelo XGBoost foi validado ao longo das quatro estações climáticas de 2025. Operando com o conjunto completo de 46 variáveis brutas (62 colunas após a codificação one-hot), o limiar que maximiza o F1 na validação situou-se entre 0,41 e 0,47. A Figura \ref{fig:distribuicao_probabilidade} apresenta a distribuição de probabilidades gerada pelo modelo para cada estação. Observa-se que, embora haja uma nítida distinção no deslocamento das densidades, as curvas ainda apresentam considerável sobreposição. Esse comportamento é esperado e reflete a complexidade inerente à triagem: no momento da admissão, muitos pacientes que evoluirão para desfechos opostos compartilham perfis demográficos e sintomáticos iniciais semelhantes.
+
+\begin{figure}[htb]
+    \centering
+    \begin{minipage}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{imagens/custom_probability_distribution_verão.png}
+        % \vspace{0.1cm}\\
+        {\small Verão (Limiar: 0,47)}
+    \end{minipage}\hfill
+    \begin{minipage}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{imagens/custom_probability_distribution_outono.png}
+        % \vspace{0.1cm}\\
+        {\small Outono (Limiar: 0,41)}
+    \end{minipage}
+    
+    \vspace{0.5cm}
+    
+    \begin{minipage}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{imagens/custom_probability_distribution_inverno.png}
+        % \vspace{0.1cm}\\
+        {\small Inverno (Limiar: 0,43)}
+    \end{minipage}\hfill
+    \begin{minipage}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{imagens/custom_probability_distribution_primavera.png}
+        % \vspace{0.1cm}\\
+        {\small Primavera (Limiar: 0,41)}
+    \end{minipage}
+    \caption[Distribuição de probabilidades preditas por classe para o modelo completo em 2025]{Distribuição de probabilidades preditas por classe (baixo risco vs. alto risco) para o modelo completo de 46 variáveis nos conjuntos de teste de 2025. A linha tracejada indica o limiar de decisão escolhido na validação para cada estação climática.}
+    \label{fig:distribuicao_probabilidade}
+\end{figure}
+
+A Tabela \ref{tab:metricas_globais} resume o desempenho sazonal. A métrica de \textit{Average Precision} (PR-AUC) apresentou média de 0,5095, com desvio-padrão de 0,022 entre as quatro estações. O \textit{Recall} médio de 75,55\% indica que mais de três quartos dos pacientes que de fato necessitaram de UTI ou evoluíram para óbito foram sinalizados no momento da admissão. Cabe notar que a acurácia média de aproximadamente 0,60 fica abaixo de um classificador trivial de classe majoritária (que apontaria sempre ``baixo risco'' com acurácia próxima a 0,68). Esse comportamento, entretanto, é uma consequência natural da escolha do limiar, que prioriza o acerto na classe minoritária.
+
+\begin{table}[htb]
+    \centering
+    \caption{Desempenho preditivo global do modelo XGBoost completo nas janelas de teste de 2025.}
+    \vspace{0.2cm}
+    \begin{tabular}{lcccccc}
+        \hline
+        \textbf{Janela de Teste} & \textbf{Acurácia} & \textbf{Precisão} & \textbf{Recall} & \textbf{F1-Score} & \textbf{AUC-ROC} & \textbf{PR-AUC} \\
+        \hline
+        Verão & 0,5811 & 0,4371 & 0,7896 & 0,5627 & 0,7011 & 0,5410 \\
+        Outono & 0,5913 & 0,4032 & 0,7742 & 0,5302 & 0,7092 & 0,5050 \\
+        Inverno & 0,6070 & 0,4059 & 0,7454 & 0,5255 & 0,7105 & 0,4987 \\
+        Primavera & 0,6182 & 0,4136 & 0,7128 & 0,5234 & 0,7051 & 0,4932 \\
+        \hline
+        \textbf{Média} & \textbf{0,5994} & \textbf{0,4149} & \textbf{0,7555} & \textbf{0,5355} & \textbf{0,7065} & \textbf{0,5095} \\
+        \hline
+    \end{tabular}
+    \label{tab:metricas_globais}
+\end{table}
+
+A análise de calibração por decis das 298.738 predições consolidadas, exibida na Figura \ref{fig:calibracao_decis}, acompanhou a capacidade de ordenação monotônica do modelo. No 1º decil (menor risco predito), a taxa real de agravamento foi de apenas 7,6\%, crescendo sem interrupções até atingir 61,1\% de incidência de casos graves no 10º decil (risco máximo). As probabilidades preditas superestimam a taxa observada em todos os decis (por exemplo, cerca de 15\% predito contra 7,6\% observado no 1º decil, e 77,4\% contra 61,1\% no 10º). Esse deslocamento decorre, em grande parte, do peso maior atribuído aos erros na
+classe positiva durante o treinamento, que infla as
+probabilidades sem alterar a ordenação dos pacientes. Os escores devem, portanto, ser lidos como ordenação de risco, não como probabilidades absolutas \cite{vancalster2019calibration}.
+
+\begin{figure}[htb]
+    \centering
+    \includegraphics[width=\textwidth]{imagens/grafico_decis.png}
+    \caption[Calibração e ordenação por decis das predições consolidadas de 2025]{Calibração e ordenação por decis das predições consolidadas do ano climatológico de 2025. A linha roxa tracejada indica a probabilidade média predita, enquanto a linha vermelha contínua representa a proporção real de alto risco.}
+    \label{fig:calibracao_decis}
+\end{figure}
+
+\subsection{Impacto da Redução de Variáveis}
+
+O processo de filtragem utilizando o método SHAP conseguiu reduzir o modelo original de 46 variáveis (62 colunas) para 17 a 19 colunas, dependendo da estação climática do ano. A Tabela \ref{tab:impacto_reducao} compara as métricas essenciais de desempenho do modelo completo contra a sua versão reduzida em cada janela de teste de 2025.
+
+\begin{table}[htb]
+    \centering
+    \caption{Contraste de desempenho (\textit{Average Precision} e \textit{Recall}) entre o modelo completo (46 variáveis; 62 colunas) e o modelo reduzido pelo método SHAP nas janelas de 2025.}
+    \vspace{0.2cm}
+    \resizebox{\textwidth}{!}{
+    \begin{tabular}{lccccccc}
+        \hline
+        \textbf{Estação} & \textbf{Qtd. Colunas} & \textbf{PR-AUC (Comp.)} & \textbf{PR-AUC (Reduz.)} & \textbf{$\Delta$ PR-AUC} & \textbf{Recall (Comp.)} & \textbf{Recall (Reduz.)} & \textbf{$\Delta$ Recall} \\
+        \hline
+        Verão & 19 & 0,5410 & 0,5164 & -0,0246 & 0,7896 & 0,8214 & +0,0318 \\
+        Outono & 18 & 0,5050 & 0,4859 & -0,0191 & 0,7742 & 0,7321 & -0,0421 \\
+        Inverno & 17 & 0,4987 & 0,4759 & -0,0228 & 0,7454 & 0,7120 & -0,0334 \\
+        Primavera & 17 & 0,4932 & 0,4680 & -0,0252 & 0,7128 & 0,6980 & -0,0148 \\
+        \hline
+    \end{tabular}
+    }
+    \label{tab:impacto_reducao}
+\end{table}
+
+Os resultados indicam que a perda na métrica principal de ordenação (\textit{Average Precision}) decorrente do descarte de mais da metade dos atributos foi contida, recuando entre 1,9 e 2,5 pontos percentuais. Em relação à sensibilidade (\textit{Recall}), observou-se uma queda em três das quatro estações (com redução máxima de 4,2 pontos percentuais no outono). Ainda assim, o classificador manteve-se acima de 69\% em todas as janelas. Essa estabilidade indica que a seleção guiada pelo SHAP preservou a maior parte do sinal preditivo: o filtro isolou um núcleo de fatores associados ao agravamento da SRAG, o que torna viável uma versão simplificada da ferramenta.
+
+\subsection{O Núcleo Comum}
+
+A comparação dos subconjuntos gerados pelo pipeline de redução nas quatro estações climáticas de 2025 revelou uma sobreposição consistente entre as variáveis selecionadas. Independentemente das transições epidemiológicas, um núcleo consistente de 15 variáveis manteve sua relevância em todas as janelas temporais analisadas. Esse núcleo central pode ser categorizado em três dimensões fundamentais do paciente:
+
+\begin{itemize}
+    \item \textbf{Sinais vitais e sintomas agudos:} Saturação de oxigênio (\texttt{SATURACAO}, um indicador binário para $SpO_2 < 95\%$), tosse (\texttt{TOSSE}), desconforto respiratório (\texttt{DESC\_RESP}), febre (\texttt{FEBRE}), dispneia (\texttt{DISPNEIA}) e dor de garganta (\texttt{GARGANTA}).
+
+    \item \textbf{Demografia, temporalidade e geografia:} Idade do paciente (\texttt{IDADE\_ANOS}), indicadora de raça/cor parda (\texttt{CS\_RACA\_PARDA}), mês do atendimento (\texttt{MES}) e notificações nas regiões Sul (\texttt{REGIAO\_SUL}) e Nordeste (\texttt{REGIAO\_NORDESTE}).
+
+    \item \textbf{Histórico clínico e fatores de exposição:} Estado puerperal (\texttt{PUERPERA}), contato com aves ou suínos (\texttt{CONTATO\_AVE\_SUINO}), presença de fator de risco (\texttt{FATOR\_RISC}) e outras morbidades (\texttt{OUT\_MORBI}).
+\end{itemize}
+
+\begin{figure}[htbp]
+    \centering
+    \begin{minipage}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{imagens/shap_bar_plot_verão.png}
+        % \vspace{0.1cm}\\
+        {\small Verão (19 colunas)}
+    \end{minipage}\hfill
+    \begin{minipage}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{imagens/shap_bar_plot_outono.png}
+        % \vspace{0.1cm}\\
+        {\small Outono (18 colunas)}
+    \end{minipage}
+    
+    \vspace{0.5cm}
+    
+    \begin{minipage}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{imagens/shap_bar_plot_inverno.png}
+        % \vspace{0.1cm}\\
+        {\small Inverno (17 colunas)}
+    \end{minipage}\hfill
+    \begin{minipage}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{imagens/shap_bar_plot_primavera.png}
+        % \vspace{0.1cm}\\
+        {\small Primavera (17 colunas)}
+    \end{minipage}
+    \caption[Importância global das variáveis (SHAP) nos modelos reduzidos por estação]{Importância global das variáveis nos modelos reduzidos para as quatro estações climáticas, avaliada pelo valor SHAP absoluto médio nos conjuntos de retreino. Apenas atributos com impacto superior ao corte de 0,01 (1 p.p.) foram retidos. As barras em roxo destacam o núcleo comum (variáveis retidas nos modelos de todas as estações), enquanto as barras em azul representam preditores acionados temporariamente pelas variações sazonais.}
+    \label{fig:shap_bar_estacoes}
+\end{figure}
+
+Conforme ilustrado na Figura \ref{fig:shap_bar_estacoes}, no topo da hierarquia de importância global --- avaliada pelo valor SHAP absoluto médio ($\mathbb{E}[|\phi_i|]$) nos conjuntos de retreino ---, a predição é dominantemente ancorada por \texttt{SATURACAO} e \texttt{IDADE\_ANOS}. Os resultados demonstram que a \texttt{SATURACAO} assumiu a primeira posição absoluta de impacto em todas as quatro estações, influenciando a propensão ao risco diante do quadro agudo independentemente de flutuações sazonais. Adicionalmente, variáveis de refinamento contextual são temporariamente ativadas pelo algoritmo para capturar associações específicas do período: a indicação de posse de CPF (\texttt{TEM\_CPF}), por exemplo, atinge o limiar de importância exclusivamente no inverno, enquanto o nível de escolaridade (\texttt{NIVEL\_ESCOLARIDADE}) é retido apenas no modelo do verão.
+
+Além dos sinais vitais, a persistência de determinantes geográficos e demográficos no núcleo do modelo destaca a capacidade do XGBoost de mapear associações com possíveis vulnerabilidades sistêmicas. A consolidação da \texttt{REGIAO\_SUL} e da \texttt{REGIAO\_NORDESTE} como preditores influentes ao longo de todo o ano sugere a existência de fatores estruturais e de infraestrutura de saúde que afetam a dinâmica de notificação e desfecho da SRAG de forma perene no Brasil.
+
+\subsection{Explicabilidade Local}
+
+A principal utilidade clínica do método SHAP reside na explicabilidade local. No pronto-atendimento, é fundamental compreender os fatores que impulsionaram a predição de um paciente para determinado nível de risco. Para tal, utiliza-se o gráfico de cascata, que detalha a predição individual partindo da predição média do modelo sobre o conjunto de fundo ($\mathbb{E}[f(X)]$) e somando ou subtraindo o impacto direcional (valor SHAP) de cada variável até atingir a predição final $f(x)$.
+
+Para ilustrar essa auditoria, foram selecionados dois perfis contrastantes avaliados pelo modelo reduzido da estação do verão (composto por 19 colunas). A Figura \ref{fig:waterfall_alto} apresenta um paciente de alto risco.
+
+\begin{figure}[htb]
+    \centering
+    \includegraphics[width=0.85\textwidth]{imagens/shap_alto.png}
+    \caption[Explicabilidade local via gráfico de cascata para um paciente de alto risco]{Explicabilidade local via gráfico de cascata para um paciente de alto risco. O modelo parte da predição média (44,9\%) e atinge 75,7\% de probabilidade de agravamento.}
+    \label{fig:waterfall_alto}
+\end{figure}
+
+Neste caso, partindo de uma predição média de 44,9\%, o algoritmo avaliou um paciente idoso de 75 anos (\texttt{IDADE\_ANOS = 75}). O maior impulso vem da presença de outras morbidades (\texttt{OUT\_MORBI = 1}, +6 p.p.), seguida, com +4 p.p. cada, pela baixa saturação de oxigênio (\texttt{SATURACAO = 1}), pela indicação explícita de não ser puérpera (\texttt{PUERPERA = 0}), pela idade avançada e pelo mês do atendimento (\texttt{MES = 1}). Contribuições menores, de +3 p.p., vêm da notificação fora da região Sul, da classificação de raça/cor não parda e do desconforto respiratório. Entre as variáveis exibidas, a única que reduz a predição é a presença de tosse (-2 p.p.); as dez variáveis restantes somam +3 p.p. A soma destas contribuições culmina numa probabilidade predita de 75,7\% para o desfecho de UTI ou óbito.
+
+Em contraste, a Figura \ref{fig:waterfall_baixo} detalha a predição de um paciente de baixo risco.
+
+Trata-se de uma criança de 3 anos (\texttt{IDADE\_ANOS = 3}) com saturação normal (\texttt{SATURACAO = 0}). Partindo dos mesmos 44,9\% basais, a predição é elevada pela notificação na região Sudeste (+3 p.p.), pela notificação fora da região Sul (+2 p.p.) e pelo desconforto respiratório (+2 p.p.). Esses aumentos são superados por quatro variáveis que reduzem a predição em 5 p.p. cada: o estado de vacinação (\texttt{VACINA = 1}), a classificação de raça/cor parda (\texttt{CS\_RACA\_PARDA = 1}), a idade infantil e a saturação normal de oxigênio. A presença de tosse (-2 p.p.), a ausência de febre (-1 p.p.) e as dez variáveis restantes (-4 p.p. no conjunto) completam o recuo até a predição final de 23,9\%.
+
+Estes casos ilustram que o XGBoost opera através de compensações matemáticas dinâmicas. O \textit{TreeExplainer} atua dissipando parte da opacidade algorítmica, permitindo ao corpo clínico auditar os fatores ponderados pelo modelo em avaliações individuais.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{imagens/shap_baixo.png}
+    \caption[Explicabilidade local via gráfico de cascata para um paciente de baixo risco]{Explicabilidade local via gráfico de cascata para um paciente de baixo risco. A predominância de fatores protetores reduz a predição final para 23,9\%.}
+    \label{fig:waterfall_baixo}
+\end{figure}
+
+\clearpage
+\section{Discussão}
+
+Os resultados obtidos sugerem que a aplicação combinada do XGBoost com a validação Walk-Forward e a seleção de variáveis via SHAP produz um modelo com desempenho de ordenação relativamente estável entre as estações de 2025, ainda que com leve queda da PR-AUC do verão (0,541) à primavera (0,493). A interpretação do subconjunto de atributos retido pelo algoritmo revela o peso substancial de preditores fisiológicos agudos --- notadamente a saturação de oxigênio e o desconforto respiratório --- combinados a fatores demográficos e temporais, em detrimento de uma longa lista de fatores de risco crônicos. Observou-se também a persistência de determinantes geográficos na predição de alto risco, como a notificação nas regiões Sul e Nordeste, indicando que disparidades estruturais e regionais modulam a probabilidade de um desfecho clínico grave (ou a sua notificação) no Brasil. 
+
+A presença contínua de marcadores demográficos no núcleo do modelo, como a indicação de raça/cor parda (\texttt{CS\_RACA\_PARDA}), levanta uma discussão fundamental sobre vieses de rotulagem em modelos preditivos na saúde pública. O desfecho alvo do modelo é composto (``UTI ou óbito''), e sabe-se que a internação em UTI depende fortemente da oferta regional de leitos \cite{baqui2021}. Consequentemente, regiões ou subpopulações com maior acesso à infraestrutura hospitalar tendem a gerar mais rótulos positivos sem que os pacientes sejam, do ponto de vista fisiológico, necessariamente mais graves. É plausível que o impacto protetor atribuído pelo modelo à indicadora de raça/cor parda na explicabilidade local (Figura \ref{fig:waterfall_baixo}) reflita essa disparidade de acesso sistêmico, e não uma proteção biológica, especialmente considerando que a literatura aponta maior mortalidade associada a esse grupo \cite{baqui2021}. Atributos raciais e geográficos frequentemente atuam em modelos de \textit{Machine Learning} como \textit{proxies} para determinantes sociais da saúde (DSS). Além disso, levanta-se uma questão ética crítica: utilizar raça ou cor como entrada numa ferramenta de triagem clínica requer extrema cautela, pois há o risco de o algoritmo legitimar e perpetuar desigualdades de atendimento sob a justificativa de eficiência preditiva.
+
+A dinâmica de preenchimento das fichas de notificação também se revelou um componente preditivo estrutural complexo. A abordagem de preservar a omissão de dados, tratada como ausência informativa, permitiu ao XGBoost extrair valor do padrão de registro hospitalar. Contudo, essa característica introduz um importante risco de vazamento temporal (\textit{data leakage}). No fluxo do sistema SIVEP-Gripe, as fichas podem ser atualizadas ou completadas após a admissão, inclusive durante a investigação de agravamentos ou óbitos. Se a completude da ficha reflete a gravidade retrospectiva do caso, o modelo pode aprender que uma ``ficha totalmente preenchida indica alto risco'' --- um padrão irreal no momento exato da triagem inicial. Indícios desse viés comportamental aparecem na explicabilidade local detalhada na Seção 5.4: na Figura \ref{fig:waterfall_alto}, o fato de um paciente idoso de 75 anos ter a variável \texttt{PUERPERA = 0} (não puérpera) formalmente anotada eleva matematicamente o seu risco. Do ponto de vista clínico, isso possui pouco sentido fisiopatológico direto, sugerindo que o algoritmo está utilizando o preenchimento exaustivo de campos secundários como um marcador latente de que o paciente recebeu atenção redobrada da equipe médica.
+
+Além disso, a explicação local do modelo exige cautela. Algoritmos de aprendizado de máquina são suscetíveis a fatores de confusão, aprendendo associações estatísticas e não relações de causa e efeito. A abordagem intervencionista do método \textit{TreeExplainer} garante que o Valor de Shapley reflita estritamente a dependência interna do XGBoost para aquela variável. Portanto, a explicabilidade alcançada revela a causalidade da decisão algorítmica, mas não deve ser confundida com a causalidade clínica dos eventos biológicos. Vale ainda a ressalva de que o método intervencionista avalia o modelo em combinações de atributos que podem ser irreais na prática, como combinar os sintomas reais de um paciente com valores de \texttt{PUERPERA} aleatoriamente amostrados do conjunto de fundo.
+
+A despeito da consistência dos achados, a metodologia apresenta limitações inerentes à natureza do banco de dados e à própria formulação do problema. O SIVEP-Gripe carece de granularidade temporal intra-hospitalar, fornecendo essencialmente uma fotografia estática da admissão, o que impede o modelo de capturar a evolução dos sintomas ao longo das horas. Ademais, o classificador não incorpora variáveis estruturais externas, como a taxa de lotação da UTI no momento do atendimento, um fator que afeta diretamente o desfecho e o próprio viés de internação.
+
+Outra limitação metodológica relevante refere-se à ausência de medidas formais de incerteza sobre as predições individuais. Embora o diagnóstico do modelo tenha sido avaliado de forma agregada através da curva de calibração por decis, a ferramenta atual fornece apenas uma estimativa de risco pontual. Em cenários de decisão médica crítica, quantificar a incerteza é tão importante quanto o próprio escore gerado. Como extensão do trabalho, vislumbra-se a aplicação de técnicas de Predição Conforme
+(\textit{Conformal Prediction}) \cite{angelopoulos2021gentle}, que permitiriam associar a
+cada paciente um conjunto de predição com cobertura garantida, sinalizando como incertos os
+casos em que ambas as classes são plausíveis, além do \textit{bootstrapping} para estimar
+intervalos de confiança das métricas e de um paradigma de monitoramento contínuo
+(\textit{ModelOps}) para reajustar o modelo frente a mudanças no comportamento da doença.
+
+\newpage
+\section{Conclusão}
+
+A estratificação de risco de desfechos clínicos graves no momento da admissão hospitalar representa um desafio complexo para a gestão de recursos no Brasil. Este trabalho apresentou o desenvolvimento de um sistema de avaliação de risco para a Síndrome Respiratória Aguda Grave (SRAG) fundamentado na aplicação conjunta do algoritmo XGBoost, validação \textit{Walk-Forward} e Inteligência Artificial Explicável (XAI). O desenvolvimento do modelo ilustrou a capacidade do aprendizado de máquina em lidar nativamente com a ausência estrutural de dados e em acompanhar as transições epidemiológicas sazonais, muito embora a leve queda nas métricas de performance ao longo das janelas de 2025 evidencie os desafios contínuos possivelmente associados a variações de prevalência ou do perfil dos casos.
+
+A validação por janelas deslizantes permitiu avaliar o desempenho da ferramenta em períodos sempre posteriores aos dados de ajuste, indicando ser viável ordenar o risco de agravamento com uma dimensionalidade substancialmente reduzida. A utilização da abordagem intervencionista do método SHAP como heurística de seleção permitiu comprimir o espaço de atributos original de 46 variáveis (62 após a codificação one-hot) para um subconjunto de 17 a 19 colunas. Essa simplificação impôs uma perda contida na capacidade de ordenação (\textit{Average Precision}) que variou entre 1,9 e 2,5 pontos percentuais, mantendo o recall acima de 69\% em todas as janelas. Cabe ressaltar que, embora a ferramenta seja eficaz na ordenação de risco --- posicionando bem os pacientes graves nos decis superiores ---, as probabilidades absolutas geradas apresentam uma descalibração esperada devido ao peso matemático atribuído à classe minoritária. Dessa forma, recomenda-se interpretar os escores preferencialmente como um ranqueamento de alerta, em vez de medidas exatas de probabilidade.
+
+A adoção do \textit{TreeExplainer} também demonstrou potencial para mitigar a barreira da opacidade técnica na medicina. Ao fornecer uma explicação local para cada paciente avaliado, a ferramenta permite que o corpo clínico audite os principais fatores matemáticos que conduziram o sistema a classificar o caso em determinado nível de alerta. Embora demande forte supervisão médica para evitar a interpretação de associações estatísticas espúrias como relações de causalidade biológica, o \textit{pipeline} consolidado neste estudo oferece uma base metodológica auditável e temporalmente rigorosa para a evolução de ferramentas de apoio à decisão clínica no sistema de saúde brasileiro.
+
+\clearpage
+\renewcommand{\refname}{Referências}
+\addcontentsline{toc}{section}{\refname} % Adiciona as Referências ao Sumário
+\bibliography{referencias}
+
+\clearpage
+
+% ===================================================
+% APÊNDICE
+% ===================================================
+\appendix
+\section{Dicionário de Variáveis e Processamento}
+
+A Tabela \ref{tab:dicionario_variaveis} lista as 46 variáveis submetidas ao modelo e a respectiva conversão de formatação empregada no pré-processamento. Destaca-se que para atributos binários de sinais, sintomas, fatores de risco e vacinação, as marcações de negação (valor \texttt{2}) foram convertidas para \texttt{0}, enquanto valores em branco ou marcados como ``Ignorado'' (\texttt{9}) foram mantidos deliberadamente como nulos (\texttt{NaN}) para leitura nativa pelo algoritmo XGBoost. Casos em que o sexo biológico foi registrado como ignorado (campo \texttt{CS\_SEXO} igual a ``I'') também foram tratados como nulos na criação da variável indicadora \texttt{SEXO\_FEM}. Ademais, vale observar que os atributos \texttt{ESTACAO\_ANO} e \texttt{MES} são parcialmente redundantes; essa sobreposição, contudo, não prejudica o modelo baseado em árvores, que é capaz de selecionar nativamente a representação temporal mais adequada para cada divisão.
+
+\begin{table}[htb]
+    \centering
+    \caption{Lista das 46 variáveis de entrada utilizadas no modelo e sua respectiva codificação após pré-processamento.}
+    \vspace{0.2cm}
+    \resizebox{\textwidth}{!}{
+    \begin{tabular}{lll}
+        \hline
+        \textbf{Categoria} & \textbf{Variável (SIVEP-Gripe / Derivada)} & \textbf{Codificação no Modelo} \\
+        \hline
+        Demografia e Social & \texttt{IDADE\_ANOS} & Numérica Contínua (anos calculados) \\
+        Demografia e Social & \texttt{SEXO\_FEM} & Binária (1: Feminino, 0: Masculino) \\
+        Demografia e Social & \texttt{CS\_RACA} & \textit{Dummies} (Branca, Preta, Amarela, Parda, Indígena, nan) \\
+        Demografia e Social & \texttt{TEM\_CPF}, \texttt{ESTRANG}, \texttt{POV\_CT} & Binária (1: Sim, 0: Não, NaN: Ausente) \\
+        Demografia e Social & \texttt{NIVEL\_ESCOLARIDADE} & Categórica Ordinal (0 a 4; NaN: Ausente) \\
+        \hline
+        Geografia e Tempo & \texttt{REGIAO} & \textit{Dummies} (Norte, Nordeste, Centro-Oeste, Sudeste, Sul) \\
+        Geografia e Tempo & \texttt{CS\_ZONA} & \textit{Dummies} (Urbana, Rural, Periurbana, nan) \\
+        Geografia e Tempo & \texttt{ESTACAO\_ANO} & \textit{Dummies} (Verão, Outono, Inverno, Primavera) \\
+        Geografia e Tempo & \texttt{MES} & Numérica (1 a 12) \\
+        \hline
+        Sinais Vitais e Sint. & \texttt{SATURACAO} & Binária (1: $SpO_2 < 95\%$, 0: Normal, NaN: Ausente) \\
+        Sinais Vitais e Sint. & \texttt{FEBRE, TOSSE, GARGANTA, DISPNEIA} & Binária (1: Sim, 0: Não, NaN: Ausente) \\
+        Sinais Vitais e Sint. & \texttt{DESC\_RESP, DIARREIA, VOMITO} & Binária (1: Sim, 0: Não, NaN: Ausente) \\
+        Sinais Vitais e Sint. & \texttt{DOR\_ABD, FADIGA, PERD\_OLFT} & Binária (1: Sim, 0: Não, NaN: Ausente) \\
+        Sinais Vitais e Sint. & \texttt{PERD\_PALA, OUTRO\_SIN} & Binária (1: Sim, 0: Não, NaN: Ausente) \\
+        \hline
+        Morbidades e Risco & \texttt{FATOR\_RISC} & Binária (1: Sim, 0: Não, NaN: Ausente) \\
+        Morbidades e Risco & \texttt{CARDIOPATI, HEMATOLOGI, SIND\_DOWN} & Binária (1: Sim, 0: Não, NaN: Ausente) \\
+        Morbidades e Risco & \texttt{HEPATICA, ASMA, DIABETES, NEUROLOGIC} & Binária (1: Sim, 0: Não, NaN: Ausente) \\
+        Morbidades e Risco & \texttt{PNEUMOPATI, IMUNODEPRE, RENAL} & Binária (1: Sim, 0: Não, NaN: Ausente) \\
+        Morbidades e Risco & \texttt{OBESIDADE, OUT\_MORBI} & Binária (1: Sim, 0: Não, NaN: Ausente) \\
+        Morbidades e Risco & \texttt{OBES\_IMC} & Numérica Contínua \\
+        \hline
+        Gestação e Puerpério & \texttt{GESTANTE} & Binária (1: Sim, 0: Não, NaN: Ausente) \\
+        Gestação e Puerpério & \texttt{TRIMESTRE\_GESTACAO} & Categórica Ordinal (1, 2 ou 3; NaN: Ausente) \\
+        Gestação e Puerpério & \texttt{PUERPERA} & Binária (1: Sim, 0: Não, NaN: Ausente) \\
+        \hline
+        Exposição e Vacinação & \texttt{CONTATO\_AVE\_SUINO} & Binária (1: Sim, 0: Não, NaN: Ausente) \\
+        Exposição e Vacinação & \texttt{VACINA\_COV, VACINA} & Binária (1: Sim, 0: Não, NaN: Ausente) \\
+        Exposição e Vacinação & \texttt{MAE\_VAC, M\_AMAMENTA} & Binária (1: Sim, 0: Não, NaN: Ausente) \\
+        \hline
+    \end{tabular}
+    }
+    \label{tab:dicionario_variaveis}
+\end{table}
+
+\section{Filtragem e Volumetria de Dados}
+
+A base de dados englobando os registros consolidados do sistema SIVEP-Gripe de 2023 a 2025 foi submetida a critérios de elegibilidade definidos no escopo deste trabalho. Para assegurar a qualidade e a coerência do treinamento do modelo \textit{Walk-Forward}, o processo de pré-processamento aplicou sequencialmente as seguintes exclusões e filtros estruturais:
+\begin{itemize}
+    \item \textbf{Infecções nosocomiais:} Remoção de registros onde a infecção foi adquirida no próprio hospital (\texttt{NOSOCOMIAL = 1}), garantindo que o algoritmo avalie exclusivamente o risco inerente no momento da admissão de urgência.
+    \item \textbf{Filtro de internação:} Restrição da amostra aos pacientes que efetivamente demandaram cuidados em ambiente hospitalar (\texttt{HOSPITAL = 1}).
+    \item \textbf{Desfecho consolidado e UTI:} Remoção de casos de óbito por outras causas (\texttt{EVOLUCAO = 3}) e retenção exclusiva de registros onde o desfecho final já era plenamente conhecido (recuperação/alta ou evolução para óbito por SRAG), além da exclusão de registros em que o \textit{status} de internação em UTI estava ignorado ou em branco.
+    \item \textbf{Anomalias físicas e etárias:} Exclusão de idades negativas e remoção de observações contendo anomalias extremas ou erros de preenchimento nos valores contínuos de Índice de Massa Corporal (IMC $< 10$ ou IMC $> 100$).
+\end{itemize}
+
+Após a aplicação de todos os critérios estruturais sobre a base agregada, a coorte de estudo inicial com 883.878 registros foi reduzida. No total, foram excluídos 115.462 registros (cerca de 13\% da base original), resultando em uma amostra final e limpa totalizando 768.416 registros. Esta foi a base oficial submetida à engenharia de características e ao modelo preditivo XGBoost.
+
+\end{document}
