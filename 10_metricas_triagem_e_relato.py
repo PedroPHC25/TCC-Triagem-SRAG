@@ -8,8 +8,7 @@ Calcula, a partir dos arquivos já salvos no projeto:
    por estação climática de teste de 2025.
 3. Hiperparâmetros ótimos das quatro janelas (modelos completo e reduzido final)
    e verificação de fronteiras do espaço de busca.
-4. Direção média dos efeitos SHAP (correlação de Spearman e gap alto vs. baixo)
-   a partir dos arquivos shap_consistency_analysis.csv já salvos.
+4. Contagem de campos originais nos modelos reduzidos finais.
 5. Versões do ambiente Python e bibliotecas utilizadas (reprodutibilidade).
 """
 
@@ -147,27 +146,7 @@ def main() -> None:
     print(pd.DataFrame(hp_red)[["Estacao", "Pasta"] + cols_hp[1:]].to_string(index=False, float_format=lambda x: f"{x:.4f}"))
 
     print("\n" + "=" * 90)
-    print("4. DIREÇÃO DOS EFEITOS SHAP (MODELOS COMPLETOS, RETREINO 2025)")
-    print("=" * 90)
-    dfs_cons = []
-    for est in ESTACOES:
-        p = f"ajustes_modelos/2025_{est.lower()}_todas_colunas/shap_train_val/shap_consistency_analysis.csv"
-        if os.path.exists(p):
-            d = pd.read_csv(p)
-            d["Estacao"] = est
-            dfs_cons.append(d)
-    if dfs_cons:
-        df_cons = pd.concat(dfs_cons, ignore_index=True)
-        resumo_shap = (
-            df_cons.groupby("Feature")[["Mean |SHAP|", "Consistency", "Impact gap"]]
-            .mean()
-            .sort_values("Mean |SHAP|", ascending=False)
-            .head(20)
-        )
-        print(resumo_shap.to_string(float_format=lambda x: f"{x:.4f}"))
-
-    print("\n" + "=" * 90)
-    print("5. CONTAGEM DE CAMPOS ORIGINAIS NOS MODELOS REDUZIDOS")
+    print("4. CONTAGEM DE CAMPOS ORIGINAIS NOS MODELOS REDUZIDOS")
     print("=" * 90)
     for est in ESTACOES:
         pasta = encontrar_pasta_filtrada_final(est)
@@ -188,7 +167,7 @@ def main() -> None:
         print(f"{est:10s}: {len(feats)} colunas -> {len(raw_fields)} campos originais | dummies: {[f for f in feats if f.startswith(('REGIAO_','CS_RACA_','CS_ZONA_','ESTACAO_ANO_'))]}")
 
     print("\n" + "=" * 90)
-    print("6. AMBIENTE COMPUTACIONAL E VERSÕES")
+    print("5. AMBIENTE COMPUTACIONAL E VERSÕES")
     print("=" * 90)
     print(f"Python:       {platform.python_version()}")
     print(f"xgboost:      {xgb.__version__}")
