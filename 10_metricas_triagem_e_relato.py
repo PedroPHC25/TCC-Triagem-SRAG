@@ -1,17 +1,3 @@
-"""
-Análises complementares de relato e triagem (sem retreinamento de modelos).
-
-Calcula, a partir dos arquivos já salvos no projeto:
-1. Taxa de alerta do limiar F1 e métricas operacionais (PPV, NPV, Recall, Lift)
-   em taxas fixas de alerta (Top 10%, 20% e 30%) sobre o conjunto consolidado de 2025.
-2. Tamanhos amostrais, prevalência, PR-AUC e PR-AUC normalizada (PR-AUC / prevalência)
-   por estação climática de teste de 2025.
-3. Hiperparâmetros ótimos das quatro janelas (modelos completo e reduzido final)
-   e verificação de fronteiras do espaço de busca.
-4. Contagem de campos originais nos modelos reduzidos finais.
-5. Versões do ambiente Python e bibliotecas utilizadas (reprodutibilidade).
-"""
-
 import glob
 import json
 import os

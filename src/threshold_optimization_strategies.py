@@ -7,7 +7,7 @@ from sklearn.metrics import precision_recall_curve, roc_curve
 
 class ThresholdOptimizationPipeline(ABC):
     """
-    Interface para a otimização do limiar de decisão entre aprovados e reprovados.
+    Interface para a otimização do limiar de decisão.
     """
 
     def run(self, model: XGBClassifier, X_val: pd.DataFrame, y_val: pd.Series) -> float:

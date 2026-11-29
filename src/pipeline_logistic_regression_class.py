@@ -31,8 +31,7 @@ optuna.logging.set_verbosity(optuna.logging.WARNING)
 
 class LogisticRegressionPipeline:
     """
-    Implementação do pipeline de ajuste da Regressão Logística (modelo baseline),
-    espelhando o protocolo metodológico do XGBoostPipeline.
+    Implementação do pipeline de ajuste da Regressão Logística (modelo baseline).
     """
 
     def __init__(
@@ -251,7 +250,7 @@ class LogisticRegressionPipeline:
 
     def _build_preprocessor(self) -> Pipeline:
         """
-        Constrói o pré-processador ajustado apenas no treino (evitando data leakage):
+        Constrói o pré-processador ajustado apenas no treino:
         - SimpleImputer com mediana + indicadores binários de ausência (add_indicator=True),
           preservando o sinal informativo dos valores ausentes (ex: FATOR_RISC, comorbidades).
         - StandardScaler para padronização necessária à regularização L2.
@@ -343,7 +342,7 @@ class LogisticRegressionPipeline:
         positives = counts_classes[1]
         weight_class_1 = negatives / positives
 
-        # Ajusta o pré-processador uma única vez no conjunto de treino interno (zero leakage)
+        # Ajusta o pré-processador uma única vez no conjunto de treino interno
         preprocessor = self._build_preprocessor()
         X_train_prep = preprocessor.fit_transform(self.train_data[0])
         X_val_prep = preprocessor.transform(self.val_data[0])

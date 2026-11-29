@@ -4,7 +4,6 @@
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage[portuguese]{babel}
-\usepackage[colorinlistoftodos]{todonotes}
 \usepackage{graphicx}
 
 % Pacote para a fonte Times New Roman
@@ -13,6 +12,7 @@
 \usepackage{amsfonts}
 
 \usepackage{float}
+\usepackage{url}
 
 % Configuração das margens conforme o roteiro (Top/Bottom 2.5cm, Left/Right 3cm)
 \usepackage[top=2.5cm, bottom=2.5cm, left=3cm, right=3cm]{geometry}
@@ -131,7 +131,7 @@
 \end{center}
 
 % ---------------------------------------------------
-% AGRADECIMENTOS (RASCUNHO)
+% AGRADECIMENTOS
 % ---------------------------------------------------
 \newpage
 \thispagestyle{empty}
@@ -803,6 +803,6 @@ A Tabela \ref{tab:hiperparametros_otimos} reporta os melhores hiperparâmetros s
     \label{tab:hiperparametros_otimos}
 \end{table}
 
-\textbf{Disponibilidade de dados e código:} Os microdados utilizados são de acesso público e gratuito, disponibilizados pelo Ministério da Saúde no portal OpenDataSUS \cite{sivepgripe}. Todos os experimentos foram executados em ambiente Python 3.13.7 (com \texttt{xgboost 3.1.1}, \texttt{shap 0.50.0}, \texttt{optuna 4.5.0}, \texttt{scikit-learn 1.7.2}, \texttt{pandas 2.3.2} e \texttt{numpy 2.3.3}). Os \textit{notebooks} e \textit{scripts} do \textit{pipeline} completo (pré-processamento, validação \textit{Walk-Forward}, seleção SHAP, \textit{baseline} de Regressão Logística e cálculo das métricas operacionais de triagem) permanecem arquivados no repositório do projeto e podem ser disponibilizados mediante solicitação.
+\textbf{Disponibilidade de dados e código:} Os microdados utilizados são de acesso público e gratuito, disponibilizados pelo Ministério da Saúde no portal OpenDataSUS \cite{sivepgripe}. Todos os experimentos foram executados em ambiente Python 3.13.7 (com \texttt{xgboost 3.1.1}, \texttt{shap 0.50.0}, \texttt{optuna 4.5.0}, \texttt{scikit-learn 1.7.2}, \texttt{pandas 2.3.2} e \texttt{numpy 2.3.3}). Os \textit{notebooks} e \textit{scripts} do \textit{pipeline} completo (pré-processamento, validação \textit{Walk-Forward}, seleção SHAP, \textit{baseline} de Regressão Logística e cálculo das métricas operacionais de triagem) estão disponíveis publicamente no repositório do projeto em \url{https://github.com/PedroPHC25/TCC-Triagem-SRAG.git}.
 
 \end{document}

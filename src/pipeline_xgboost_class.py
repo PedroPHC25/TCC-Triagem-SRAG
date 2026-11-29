@@ -586,7 +586,7 @@ class XGBoostPipeline:
 
         fig = plt.figure(figsize=(8, 5))
 
-        # Plot da classe 0 (aprovados)
+        # Plot da classe 0
         plt.hist(
             proba_class_0,
             bins = bins,
@@ -596,7 +596,7 @@ class XGBoostPipeline:
             density = True
         )
 
-        # Plot da classe 1 (reprovados)
+        # Plot da classe 1
         plt.hist(
             proba_class_1,
             bins = bins,
