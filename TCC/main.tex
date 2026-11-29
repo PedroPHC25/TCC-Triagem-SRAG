@@ -514,28 +514,28 @@ Por essa razão, a principal contribuição prática do modelo reside no ranquea
 
 \subsection{Impacto da Redução de Variáveis}
 
-O processo de filtragem utilizando o método SHAP conseguiu reduzir o modelo original de 46 variáveis (62 colunas) para 17 a 19 colunas, dependendo da estação climática do ano. Como parte dessas colunas corresponde a indicadoras isoladas de um mesmo atributo nominal (por exemplo, \texttt{REGIAO\_SUL}, \texttt{REGIAO\_NORDESTE} e \texttt{REGIAO\_SUDESTE}), os modelos reduzidos utilizam efetivamente entre 15 e 17 campos originais da ficha. A Tabela \ref{tab:impacto_reducao} compara as métricas essenciais de desempenho do modelo completo contra a sua versão reduzida em cada janela de teste de 2025.
+O processo de filtragem utilizando o método SHAP conseguiu reduzir o modelo original de 46 variáveis (62 colunas) para 17 a 19 colunas, dependendo da estação climática do ano. Como parte dessas colunas corresponde a indicadoras isoladas de um mesmo atributo nominal (por exemplo, \texttt{REGIAO\_SUL}, \texttt{REGIAO\_NORDESTE} e \texttt{REGIAO\_SUDESTE}), os modelos reduzidos utilizam efetivamente entre 15 e 17 campos originais da ficha. A Tabela \ref{tab:impacto_reducao} compara as métricas independentes de limiar (\textit{Average Precision} e AUC-ROC) do modelo completo contra a sua versão reduzida em cada janela de teste de 2025.
 
 \begin{table}[htb]
     \centering
-    \caption{Contraste de desempenho (\textit{Average Precision} e \textit{Recall}) entre o modelo completo (46 variáveis; 62 colunas) e o modelo reduzido pelo método SHAP nas janelas de 2025.}
+    \caption{Contraste de desempenho (\textit{Average Precision} e AUC-ROC) entre o modelo completo (46 variáveis; 62 colunas) e o modelo reduzido pelo método SHAP nas janelas de 2025.}
     \vspace{0.2cm}
     \resizebox{\textwidth}{!}{
     \begin{tabular}{lccccccc}
         \hline
-        \textbf{Estação} & \textbf{Qtd. colunas} & \textbf{PR-AUC (comp.)} & \textbf{PR-AUC (reduz.)} & \textbf{$\Delta$ PR-AUC} & \textbf{Recall (comp.)} & \textbf{Recall (reduz.)} & \textbf{$\Delta$ Recall} \\
+        \textbf{Estação} & \textbf{Qtd. colunas} & \textbf{PR-AUC (comp.)} & \textbf{PR-AUC (reduz.)} & \textbf{$\Delta$ PR-AUC} & \textbf{AUC-ROC (comp.)} & \textbf{AUC-ROC (reduz.)} & \textbf{$\Delta$ AUC-ROC} \\
         \hline
-        Verão & 19 & 0,5410 & 0,5164 & -0,0246 & 0,7896 & 0,8214 & +0,0318 \\
-        Outono & 18 & 0,5050 & 0,4859 & -0,0191 & 0,7742 & 0,7321 & -0,0421 \\
-        Inverno & 17 & 0,4987 & 0,4759 & -0,0228 & 0,7454 & 0,7120 & -0,0334 \\
-        Primavera & 17 & 0,4932 & 0,4680 & -0,0252 & 0,7128 & 0,6980 & -0,0148 \\
+        Verão & 19 & 0,5410 & 0,5164 & -0,0246 & 0,7011 & 0,6838 & -0,0173 \\
+        Outono & 18 & 0,5050 & 0,4859 & -0,0191 & 0,7092 & 0,6955 & -0,0137 \\
+        Inverno & 17 & 0,4987 & 0,4759 & -0,0228 & 0,7105 & 0,6953 & -0,0152 \\
+        Primavera & 17 & 0,4932 & 0,4680 & -0,0252 & 0,7051 & 0,6856 & -0,0195 \\
         \hline
     \end{tabular}
     }
     \label{tab:impacto_reducao}
 \end{table}
 
-Os resultados indicam que a perda na métrica principal de ordenação (\textit{Average Precision}) decorrente do descarte de mais da metade das colunas foi contida, recuando entre 1,9 e 2,5 pontos percentuais. Em relação ao \textit{Recall}, observou-se queda em três das quatro estações (redução máxima de 4,2 pontos percentuais no outono) e ganho no verão (+3,2 p.p.), mantendo-se acima de 69\% em todas as janelas. Ressalta-se, contudo, que a comparação direta de \textit{Recall} entre os modelos completo e reduzido na Tabela \ref{tab:impacto_reducao} não é estritamente equivalente (\textit{like-for-like}), pois cada modelo opera com seu próprio limiar ótimo pelo F1 na validação; assim, as diferenças de \textit{Recall} refletem tanto mudanças no ponto de corte quanto na qualidade do modelo, devendo a avaliação comparativa apoiar-se prioritariamente nas métricas independentes de limiar (PR-AUC e AUC-ROC). Essa estabilidade indica que a seleção guiada pelo SHAP preservou a maior parte do sinal preditivo, tornando viável uma versão mais enxuta da ferramenta.
+Os resultados indicam que a perda na métrica principal de ordenação (\textit{Average Precision}) decorrente do descarte de mais da metade das colunas foi contida, recuando entre 1,9 e 2,5 pontos percentuais. Comportamento análogo observa-se na AUC-ROC, cuja redução manteve-se entre 1,4 e 2,0 pontos percentuais (passando da faixa de 0,7011--0,7105 no modelo completo para 0,6838--0,6955 no reduzido). Essa estabilidade na PR-AUC e na AUC-ROC indica que a seleção guiada pelo SHAP preservou a maior parte do sinal preditivo, tornando viável uma versão mais enxuta da ferramenta.
 
 \subsection{Comparação com o Baseline de Regressão Logística}
 
@@ -548,7 +548,7 @@ A Tabela \ref{tab:comparacao_baseline} resume o desempenho médio nas quatro jan
     \resizebox{\textwidth}{!}{
     \begin{tabular}{lccccc}
         \hline
-        \textbf{Métrica} & \textbf{Reg. Logística} & \textbf{XGBoost (Comp.)} & \textbf{XGBoost (Reduz.)} & \textbf{$\Delta$ (Comp. -- RL)} & \textbf{$\Delta$ (Reduz. -- RL)} \\
+        \textbf{Métrica} & \textbf{Reg. Logística} & \textbf{XGBoost (comp.)} & \textbf{XGBoost (reduz.)} & \textbf{$\Delta$ (Comp. -- RL)} & \textbf{$\Delta$ (Reduz. -- RL)} \\
         \hline
         AUC-ROC & 0,6745 $\pm$ 0,0019 & 0,7065 $\pm$ 0,0042 & 0,6900 $\pm$ 0,0062 & +0,0320 & +0,0156 \\
         PR-AUC (AP) & 0,4681 $\pm$ 0,0249 & 0,5095 $\pm$ 0,0216 & 0,4865 $\pm$ 0,0212 & +0,0414 & +0,0184 \\
@@ -566,7 +566,7 @@ Os ganhos do XGBoost completo sobre a Regressão Logística manifestam-se em tod
 
 De forma notável, mesmo o XGBoost reduzido via SHAP (17 a 19 colunas) supera a Regressão Logística completa (46 variáveis; 100 colunas) nas quatro estações de 2025, tanto em PR-AUC (0,5164 vs. 0,5048 no verão; 0,4859 vs. 0,4609 no outono; 0,4759 vs. 0,4564 no inverno; e 0,4680 vs. 0,4502 na primavera) quanto em AUC-ROC (0,6838 a 0,6955 vs. 0,6719 a 0,6762) e F1-Score (0,5110 a 0,5547 vs. 0,5000 a 0,5495). Isso indica que o ganho das árvores de decisão advém da captura de não linearidades e interações entre variáveis que um modelo aditivo linear não representa, mesmo quando munido de indicadores explícitos de ausência.
 
-A Figura \ref{fig:comparacao_estacoes_baseline} ilustra essa comparação estação a estação para as três métricas centrais de discriminação e equilíbrio (\textit{AUC-ROC}, \textit{Average Precision} e \textit{F1-Score}), evidenciando a superioridade consistente tanto do XGBoost completo quanto da versão enxuta sobre o \textit{baseline} linear em todas as janelas temporais. No consolidado das 298.738 notificações de teste de 2025 (prevalência observada de 30,15\% de alto risco), o XGBoost completo alcança AUC-ROC de 0,7081 contra 0,6755 da Regressão Logística (+0,0325) e PR-AUC de 0,5061 contra 0,4652 (+0,0409). Ademais, os coeficientes padronizados de maior magnitude da Regressão Logística --- liderados por \texttt{SATURACAO}, \texttt{TOSSE}, \texttt{DESC\_RESP}, \texttt{REGIAO\_Sul}, \texttt{IDADE\_ANOS} e diversos indicadores de ausência (como os de saturação, desconforto respiratório, tosse e puerpério) --- corroboram independentemente tanto os preditores clínicos centrais quanto o papel informativo da omissão de campos na ficha do SIVEP-Gripe.
+A Figura \ref{fig:comparacao_estacoes_baseline} ilustra essa comparação estação a estação para as três métricas centrais de discriminação e equilíbrio (\textit{AUC-ROC}, \textit{Average Precision} e \textit{F1-Score}), evidenciando a superioridade consistente tanto do XGBoost completo quanto da versão enxuta sobre o \textit{baseline} linear em todas as janelas temporais. No consolidado das 298.738 notificações de teste de 2025 (prevalência observada de 30,15\% de alto risco), o XGBoost completo alcança AUC-ROC de 0,7081 contra 0,6755 da Regressão Logística (+0,0325) e PR-AUC de 0,5061 contra 0,4652 (+0,0409).
 
 \begin{figure}[htb]
     \centering
@@ -622,7 +622,7 @@ A comparação dos subconjuntos gerados pelo pipeline de redução nas quatro es
 
 Conforme ilustrado na Figura \ref{fig:shap_bar_estacoes}, no topo da hierarquia de importância global --- avaliada pelo valor SHAP absoluto médio ($\mathbb{E}[|\phi_i|]$) nos conjuntos de retreino ---, a predição é dominantemente ancorada por \texttt{SATURACAO} e \texttt{IDADE\_ANOS}. A \texttt{SATURACAO} assumiu a primeira posição absoluta de impacto em todas as quatro estações. Outras variáveis ultrapassam o corte de 0,01 apenas em estações específicas: a indicação de posse de CPF (\texttt{TEM\_CPF}), por exemplo, supera o limiar apenas no inverno, enquanto o nível de escolaridade (\texttt{NIVEL\_ESCOLARIDADE}) é retido apenas no verão.
 
-Além dos sinais vitais, a persistência de determinantes geográficos e demográficos no núcleo do modelo --- como \texttt{REGIAO\_SUL}, \texttt{REGIAO\_NORDESTE} e \texttt{CS\_RACA\_PARDA} --- indica diferenças regionais e demográficas sistemáticas nos padrões estatísticos da base (com \texttt{REGIAO\_SUL} e \texttt{CS\_RACA\_PARDA} associadas a menor risco predito e \texttt{REGIAO\_NORDESTE} a maior risco predito nos coeficientes do \textit{baseline} linear e nos exemplos locais da Seção 5.5). Essas associações podem refletir variações no perfil dos casos, nas práticas de notificação ou na oferta de leitos --- hipóteses que, contudo, não podem ser confirmadas isoladamente a partir de dados observacionais.
+Além dos sinais vitais, a persistência de determinantes geográficos e demográficos no núcleo do modelo --- como \texttt{REGIAO\_SUL}, \texttt{REGIAO\_NORDESTE} e \texttt{CS\_RACA\_PARDA} --- indica diferenças regionais e demográficas sistemáticas nos padrões estatísticos da base. Essas associações podem refletir variações no perfil dos casos, nas práticas de notificação ou na oferta de leitos --- hipóteses que, contudo, não podem ser confirmadas isoladamente a partir de dados observacionais.
 
 \subsection{Explicabilidade Local}
 
@@ -641,25 +641,25 @@ Neste caso, partindo de uma predição média de 44,9\%, o algoritmo avaliou um 
 
 Em contraste, a Figura \ref{fig:waterfall_baixo} detalha a predição de um paciente de baixo risco.
 
-Trata-se de uma criança de 3 anos (\texttt{IDADE\_ANOS = 3}) com saturação normal (\texttt{SATURACAO = 0}). Partindo dos mesmos 44,9\% basais, a predição é elevada pela notificação na região Sudeste (+3 p.p.), pela notificação fora da região Sul (+2 p.p.) e pelo desconforto respiratório (+2 p.p.). Esses aumentos são superados por quatro variáveis que reduzem a predição em 5 p.p. cada: o estado de vacinação (\texttt{VACINA = 1}), a classificação de raça/cor parda (\texttt{CS\_RACA\_PARDA = 1}), a idade infantil e a saturação normal de oxigênio. A presença de tosse (-2 p.p.), a ausência de febre (-1 p.p.) e as dez variáveis restantes (-4 p.p. no conjunto) completam o recuo até a predição final de 23,9\%.
-
-Estes casos ilustram como o XGBoost combina contribuições positivas e negativas de diferentes atributos para compor o escore individual de cada paciente. O \textit{TreeExplainer} atua dissipando parte da opacidade algorítmica, permitindo ao corpo clínico auditar os fatores ponderados pelo modelo em avaliações individuais.
-
-\begin{figure}[H]
+\begin{figure}[htb]
     \centering
     \includegraphics[width=0.85\textwidth]{imagens/shap_baixo.png}
     \caption[Explicabilidade local via gráfico de cascata para um paciente de baixo risco]{Explicabilidade local via gráfico de cascata para um paciente de baixo risco. A predominância de fatores protetores reduz a predição final para 23,9\%.}
     \label{fig:waterfall_baixo}
 \end{figure}
 
+Trata-se de uma criança de 3 anos (\texttt{IDADE\_ANOS = 3}) com saturação normal (\texttt{SATURACAO = 0}). Partindo dos mesmos 44,9\% basais, a predição é elevada pela notificação na região Sudeste (+3 p.p.), pela notificação fora da região Sul (+2 p.p.) e pelo desconforto respiratório (+2 p.p.). Esses aumentos são superados por quatro variáveis que reduzem a predição em 5 p.p. cada: o estado de vacinação (\texttt{VACINA = 1}), a classificação de raça/cor parda (\texttt{CS\_RACA\_PARDA = 1}), a idade infantil e a saturação normal de oxigênio. A presença de tosse (-2 p.p.), a ausência de febre (-1 p.p.) e as dez variáveis restantes (-4 p.p. no conjunto) completam o recuo até a predição final de 23,9\%.
+
+Estes casos ilustram como o XGBoost combina contribuições positivas e negativas de diferentes atributos para compor o escore individual de cada paciente. O \textit{TreeExplainer} atua dissipando parte da opacidade algorítmica, permitindo ao corpo clínico auditar os fatores ponderados pelo modelo em avaliações individuais.
+
 \clearpage
 \section{Discussão}
 
 Os resultados obtidos mostram que a aplicação combinada do XGBoost com a validação \textit{Walk-Forward} e a seleção de variáveis via SHAP produz discriminação estável ao longo das quatro estações de 2025 (AUC-ROC entre 0,701 e 0,711). Embora a PR-AUC bruta recue do verão (0,541) para as demais estações (0,493 a 0,505), o controle pela prevalência por janela demonstra que essa variação acompanha a queda da taxa de alto risco (de 34,14\% no verão para 29,20\%--29,79\% no restante do ano), sem evidência de degradação por \textit{concept drift} (o \textit{lift} de PR-AUC sobe de 1,59$\times$ para 1,68$\times$--1,71$\times$). A comparação sob condições isonômicas contra o \textit{baseline} de Regressão Logística L2 (com imputação e indicadores explícitos de ausência) sustenta empiricamente a adoção do XGBoost: tanto o modelo completo (+4,14 p.p. em PR-AUC e +3,20 p.p. em AUC-ROC) quanto a versão enxuta de 17 a 19 colunas (+1,84 p.p. em PR-AUC e +1,56 p.p. em AUC-ROC) superaram o modelo linear completo em todas as janelas de teste, indicando que relações não lineares e interações entre atributos (como idade e combinação de sinais respiratórios) contribuem de maneira consistente para a estratificação de risco. No núcleo de atributos retidos, destacam-se preditores fisiológicos agudos --- notadamente saturação de oxigênio e desconforto respiratório --- combinados a idade, mês e marcadores regionais e demográficos; convém notar que a menor importância SHAP individual de comorbidades crônicas isoladas não implica irrelevância clínica, pois \texttt{FATOR\_RISC} e \texttt{OUT\_MORBI} agregam parte desse sinal e variáveis correlacionadas dividem crédito na atribuição SHAP.
 
-A presença contínua de marcadores demográficos e geográficos no núcleo do modelo, como a indicadora de raça/cor parda (\texttt{CS\_RACA\_PARDA}) e as regiões Sul e Nordeste, levanta uma discussão fundamental sobre vieses de rotulagem em modelos preditivos na saúde pública. O desfecho alvo do modelo é composto (``UTI ou óbito''), e sabe-se que a internação em UTI depende fortemente da oferta regional de leitos \cite{baqui2021}. Consequentemente, regiões ou subpopulações com maior acesso à infraestrutura hospitalar tendem a gerar mais rótulos positivos sem que os pacientes sejam, do ponto de vista fisiológico, necessariamente mais graves. É plausível que o impacto negativo atribuído pelo modelo à indicadora de raça/cor parda na explicabilidade global e local (Figura \ref{fig:waterfall_baixo}) reflita essa disparidade de acesso sistêmico, e não uma proteção biológica, especialmente considerando que a literatura aponta maior mortalidade associada a esse grupo \cite{baqui2021}. Atributos raciais e geográficos frequentemente atuam em modelos de \textit{Machine Learning} como \textit{proxies} para determinantes sociais da saúde (DSS), levantando uma questão ética crítica sobre o risco de perpetuar desigualdades na triagem clínica. Como passo futuro indispensável, recomenda-se conduzir experimentos de ablação removendo raça e região (para quantificar eventual perda de desempenho) e auditar AUC e calibração por subgrupos raciais e regionais.
+A presença contínua de marcadores demográficos e geográficos no núcleo do modelo, como a indicadora de raça/cor parda (\texttt{CS\_RACA\_PARDA}) e as regiões Sul e Nordeste, levanta uma discussão fundamental sobre vieses de rotulagem em modelos preditivos na saúde pública. O desfecho alvo do modelo é composto (``UTI ou óbito''), e sabe-se que a internação em UTI depende fortemente da oferta regional de leitos \cite{baqui2021}. Consequentemente, regiões ou subpopulações com maior acesso à infraestrutura hospitalar tendem a gerar mais rótulos positivos sem que os pacientes sejam, do ponto de vista fisiológico, necessariamente mais graves. É plausível que o impacto negativo atribuído pelo modelo à indicadora de raça/cor parda na explicabilidade global e local (Figura \ref{fig:waterfall_baixo}) reflita essa disparidade de acesso sistêmico. Atributos raciais e geográficos frequentemente atuam em modelos de \textit{Machine Learning} como \textit{proxies} para determinantes sociais da saúde (DSS), levantando uma questão ética crítica sobre o risco de perpetuar desigualdades na triagem clínica. Como passo futuro, recomenda-se conduzir experimentos de ablação removendo raça e região (para quantificar eventual perda de desempenho) e auditar AUC e calibração por subgrupos raciais e regionais.
 
-A dinâmica de preenchimento das fichas de notificação também se revelou um componente preditivo estrutural complexo. A preservação de valores ausentes (tratada como ausência informativa) permitiu ao XGBoost extrair sinal do padrão de registro hospitalar, mas introduz um importante risco de vazamento por completude (\textit{completeness leakage}). Como apenas casos com desfecho encerrado (\texttt{UTI} e \texttt{EVOLUCAO} conhecidos) foram mantidos na coorte, as fichas podem ter sido atualizadas ou completadas após a admissão, inclusive durante a investigação de agravamentos ou óbitos. Se a completude da ficha reflete a gravidade retrospectiva do caso, o modelo pode aprender que uma ``ficha totalmente preenchida indica alto risco'' --- um padrão irreal no momento exato da triagem inicial. Esse risco é reforçado pela presença no núcleo comum de condições raras como \texttt{PUERPERA} e \texttt{CONTATO\_AVE\_SUINO} (ambas com impacto SHAP relevante) e pelo exemplo da Figura \ref{fig:waterfall_alto}, em que o registro explícito de \texttt{PUERPERA = 0} em um idoso de 75 anos eleva o escore de risco. Conforme destacado na literatura \cite{sperrin2020missing}, explorar ausência como sinal preditivo só é válido se o padrão de omissão em produção espelhar rigorosamente o do treinamento. Trabalhos futuros devem testar formalmente essa hipótese por meio de ablações (comparando \texttt{NaN} nativo, imputação sem indicadores e separação entre \texttt{NaN} estrutural --- definindo comorbidades como 0 quando \texttt{FATOR\_RISC = 0} --- e ausência real), estratificação do SHAP por \texttt{NaN}/0/1, sexo e idade, e auditoria das datas de notificação, digitação e encerramento.
+A dinâmica de preenchimento das fichas de notificação também se revelou um componente preditivo estrutural complexo. A preservação de valores ausentes (tratada como ausência informativa) permitiu ao XGBoost extrair sinal do padrão de registro hospitalar, mas introduz um importante risco de vazamento por completude (\textit{completeness leakage}). Como apenas casos com desfecho encerrado (\texttt{UTI} e \texttt{EVOLUCAO} conhecidos) foram mantidos na coorte, as fichas podem ter sido atualizadas ou completadas após a admissão, inclusive durante a investigação de agravamentos ou óbitos. Se a completude da ficha reflete a gravidade retrospectiva do caso, o modelo pode aprender que uma ``ficha totalmente preenchida indica alto risco'' --- um padrão irreal no momento exato da triagem inicial. Conforme destacado na literatura \cite{sperrin2020missing}, explorar ausência como sinal preditivo só é válido se o padrão de omissão em produção espelhar rigorosamente o do treinamento. Trabalhos futuros devem testar formalmente essa hipótese.
 
 Além disso, a explicação local do modelo exige cautela. Algoritmos de aprendizado de máquina são suscetíveis a fatores de confusão, aprendendo associações estatísticas e não relações de causa e efeito. A abordagem intervencionista do método \textit{TreeExplainer} garante que o Valor de Shapley reflita estritamente a dependência interna do XGBoost para aquela variável. Portanto, a explicabilidade alcançada revela a atribuição algorítmica das contribuições de cada variável, mas não deve ser confundida com causalidade clínica dos eventos biológicos. Vale ainda a ressalva de que o método intervencionista avalia o modelo em combinações de atributos que podem ser irreais na prática, como combinar os sintomas reais de um paciente com valores de \texttt{PUERPERA} aleatoriamente amostrados do conjunto de fundo.
 
@@ -694,7 +694,7 @@ A adoção do \textit{TreeExplainer} também demonstrou potencial para mitigar a
 \appendix
 \section{Dicionário de Variáveis e Processamento}
 
-A Tabela \ref{tab:dicionario_variaveis} lista as 46 variáveis submetidas ao modelo e a respectiva conversão de formatação empregada no pré-processamento. Após a codificação \textit{one-hot} das quatro variáveis categóricas nominais (\texttt{CS\_RACA}, \texttt{REGIAO}, \texttt{CS\_ZONA} e \texttt{ESTACAO\_ANO}) --- mantendo uma coluna indicadora \texttt{nan} sempre que há valores ausentes no atributo ---, as 46 variáveis brutas expandem-se para 62 colunas ($46 - 4 + 6 + 6 + 4 + 4 = 62$). Destaca-se que para atributos binários de sinais, sintomas, fatores de risco e vacinação, as marcações de negação (valor \texttt{2}) foram convertidas para \texttt{0}, enquanto valores em branco ou marcados como ``Ignorado'' (\texttt{9}) foram mantidos deliberadamente como nulos (\texttt{NaN}) para leitura nativa pelo algoritmo XGBoost. Casos em que o sexo biológico foi registrado como ignorado (campo \texttt{CS\_SEXO} igual a ``I'') também foram tratados como nulos na criação da variável indicadora \texttt{SEXO\_FEM}. Ademais, vale observar que os atributos \texttt{ESTACAO\_ANO} e \texttt{MES} são parcialmente redundantes; essa sobreposição, contudo, não prejudica o modelo baseado em árvores, que é capaz de selecionar nativamente a representação temporal mais adequada para cada divisão.
+A Tabela \ref{tab:dicionario_variaveis} lista as 46 variáveis submetidas ao modelo e a respectiva conversão de formatação empregada no pré-processamento. Após a codificação \textit{one-hot} das quatro variáveis categóricas nominais (\texttt{CS\_RACA}, \texttt{REGIAO}, \texttt{CS\_ZONA} e \texttt{ESTACAO\_ANO}) --- mantendo uma coluna indicadora \texttt{nan} sempre que há valores ausentes no atributo ---, as 46 variáveis brutas expandem-se para 62 colunas. Destaca-se que para atributos binários de sinais, sintomas, fatores de risco e vacinação, as marcações de negação (valor \texttt{2}) foram convertidas para \texttt{0}, enquanto valores em branco ou marcados como ``Ignorado'' (\texttt{9}) foram mantidos deliberadamente como nulos (\texttt{NaN}) para leitura nativa pelo algoritmo XGBoost. Casos em que o sexo biológico foi registrado como ignorado (campo \texttt{CS\_SEXO} igual a ``I'') também foram tratados como nulos na criação da variável indicadora \texttt{SEXO\_FEM}. Ademais, vale observar que os atributos \texttt{ESTACAO\_ANO} e \texttt{MES} são parcialmente redundantes; essa sobreposição, contudo, não prejudica o modelo baseado em árvores, que é capaz de selecionar nativamente a representação temporal mais adequada para cada divisão.
 
 \begin{table}[htb]
     \centering
@@ -703,39 +703,39 @@ A Tabela \ref{tab:dicionario_variaveis} lista as 46 variáveis submetidas ao mod
     \resizebox{\textwidth}{!}{
     \begin{tabular}{lll}
         \hline
-        \textbf{Categoria} & \textbf{Variável (SIVEP-Gripe / Derivada)} & \textbf{Codificação no Modelo} \\
+        \textbf{Categoria} & \textbf{Variável (SIVEP-Gripe / derivada)} & \textbf{Codificação no modelo} \\
         \hline
-        Demografia e Social & \texttt{IDADE\_ANOS} & Numérica Contínua (anos calculados) \\
-        Demografia e Social & \texttt{SEXO\_FEM} & Binária (1: Feminino, 0: Masculino) \\
-        Demografia e Social & \texttt{CS\_RACA} & \textit{Dummies} (Branca, Preta, Amarela, Parda, Indígena, nan) \\
-        Demografia e Social & \texttt{TEM\_CPF}, \texttt{ESTRANG}, \texttt{POV\_CT} & Binária (1: Sim, 0: Não, NaN: Ausente) \\
-        Demografia e Social & \texttt{NIVEL\_ESCOLARIDADE} & Categórica Ordinal (0 a 4; NaN: Ausente) \\
+        Demografia e social & \texttt{IDADE\_ANOS} & Numérica contínua (anos calculados) \\
+        Demografia e social & \texttt{SEXO\_FEM} & Binária (1: Feminino, 0: Masculino) \\
+        Demografia e social & \texttt{CS\_RACA} & \textit{Dummies} (Branca, Preta, Amarela, Parda, Indígena, nan) \\
+        Demografia e social & \texttt{TEM\_CPF}, \texttt{ESTRANG}, \texttt{POV\_CT} & Binária (1: Sim, 0: Não, NaN: Ausente) \\
+        Demografia e social & \texttt{NIVEL\_ESCOLARIDADE} & Categórica ordinal (0 a 4; NaN: Ausente) \\
         \hline
-        Geografia e Tempo & \texttt{REGIAO} & \textit{Dummies} (Norte, Nordeste, Centro-Oeste, Sudeste, Sul, nan) \\
-        Geografia e Tempo & \texttt{CS\_ZONA} & \textit{Dummies} (Urbana, Rural, Periurbana, nan) \\
-        Geografia e Tempo & \texttt{ESTACAO\_ANO} & \textit{Dummies} (Verão, Outono, Inverno, Primavera) \\
-        Geografia e Tempo & \texttt{MES} & Numérica (1 a 12) \\
+        Geografia e tempo & \texttt{REGIAO} & \textit{Dummies} (Norte, Nordeste, Centro-Oeste, Sudeste, Sul, nan) \\
+        Geografia e tempo & \texttt{CS\_ZONA} & \textit{Dummies} (Urbana, Rural, Periurbana, nan) \\
+        Geografia e tempo & \texttt{ESTACAO\_ANO} & \textit{Dummies} (Verão, Outono, Inverno, Primavera) \\
+        Geografia e tempo & \texttt{MES} & Numérica (1 a 12) \\
         \hline
-        Sinais Vitais e Sint. & \texttt{SATURACAO} & Binária (1: $SpO_2 < 95\%$, 0: Normal, NaN: Ausente) \\
-        Sinais Vitais e Sint. & \texttt{FEBRE, TOSSE, GARGANTA, DISPNEIA} & Binária (1: Sim, 0: Não, NaN: Ausente) \\
-        Sinais Vitais e Sint. & \texttt{DESC\_RESP, DIARREIA, VOMITO} & Binária (1: Sim, 0: Não, NaN: Ausente) \\
-        Sinais Vitais e Sint. & \texttt{DOR\_ABD, FADIGA, PERD\_OLFT} & Binária (1: Sim, 0: Não, NaN: Ausente) \\
-        Sinais Vitais e Sint. & \texttt{PERD\_PALA, OUTRO\_SIN} & Binária (1: Sim, 0: Não, NaN: Ausente) \\
+        Sinais vitais e sint. & \texttt{SATURACAO} & Binária (1: $SpO_2 < 95\%$, 0: Normal, NaN: Ausente) \\
+        Sinais vitais e sint. & \texttt{FEBRE, TOSSE, GARGANTA, DISPNEIA} & Binária (1: Sim, 0: Não, NaN: Ausente) \\
+        Sinais vitais e sint. & \texttt{DESC\_RESP, DIARREIA, VOMITO} & Binária (1: Sim, 0: Não, NaN: Ausente) \\
+        Sinais vitais e sint. & \texttt{DOR\_ABD, FADIGA, PERD\_OLFT} & Binária (1: Sim, 0: Não, NaN: Ausente) \\
+        Sinais vitais e sint. & \texttt{PERD\_PALA, OUTRO\_SIN} & Binária (1: Sim, 0: Não, NaN: Ausente) \\
         \hline
-        Morbidades e Risco & \texttt{FATOR\_RISC} & Binária (1: Sim, 0: Não, NaN: Ausente) \\
-        Morbidades e Risco & \texttt{CARDIOPATI, HEMATOLOGI, SIND\_DOWN} & Binária (1: Sim, 0: Não, NaN: Ausente) \\
-        Morbidades e Risco & \texttt{HEPATICA, ASMA, DIABETES, NEUROLOGIC} & Binária (1: Sim, 0: Não, NaN: Ausente) \\
-        Morbidades e Risco & \texttt{PNEUMOPATI, IMUNODEPRE, RENAL} & Binária (1: Sim, 0: Não, NaN: Ausente) \\
-        Morbidades e Risco & \texttt{OBESIDADE, OUT\_MORBI} & Binária (1: Sim, 0: Não, NaN: Ausente) \\
-        Morbidades e Risco & \texttt{OBES\_IMC} & Numérica Contínua \\
+        Morbidades e risco & \texttt{FATOR\_RISC} & Binária (1: Sim, 0: Não, NaN: Ausente) \\
+        Morbidades e risco & \texttt{CARDIOPATI, HEMATOLOGI, SIND\_DOWN} & Binária (1: Sim, 0: Não, NaN: Ausente) \\
+        Morbidades e risco & \texttt{HEPATICA, ASMA, DIABETES, NEUROLOGIC} & Binária (1: Sim, 0: Não, NaN: Ausente) \\
+        Morbidades e risco & \texttt{PNEUMOPATI, IMUNODEPRE, RENAL} & Binária (1: Sim, 0: Não, NaN: Ausente) \\
+        Morbidades e risco & \texttt{OBESIDADE, OUT\_MORBI} & Binária (1: Sim, 0: Não, NaN: Ausente) \\
+        Morbidades e risco & \texttt{OBES\_IMC} & Numérica contínua \\
         \hline
-        Gestação e Puerpério & \texttt{GESTANTE} & Binária (1: Sim, 0: Não, NaN: Ausente) \\
-        Gestação e Puerpério & \texttt{TRIMESTRE\_GESTACAO} & Categórica Ordinal (1, 2 ou 3; NaN: Ausente) \\
-        Gestação e Puerpério & \texttt{PUERPERA} & Binária (1: Sim, 0: Não, NaN: Ausente) \\
+        Gestação e puerpério & \texttt{GESTANTE} & Binária (1: Sim, 0: Não, NaN: Ausente) \\
+        Gestação e puerpério & \texttt{TRIMESTRE\_GESTACAO} & Categórica ordinal (1, 2 ou 3; NaN: Ausente) \\
+        Gestação e puerpério & \texttt{PUERPERA} & Binária (1: Sim, 0: Não, NaN: Ausente) \\
         \hline
-        Exposição e Vacinação & \texttt{CONTATO\_AVE\_SUINO} & Binária (1: Sim, 0: Não, NaN: Ausente) \\
-        Exposição e Vacinação & \texttt{VACINA\_COV, VACINA} & Binária (1: Sim, 0: Não, NaN: Ausente) \\
-        Exposição e Vacinação & \texttt{MAE\_VAC, M\_AMAMENTA} & Binária (1: Sim, 0: Não, NaN: Ausente) \\
+        Exposição e vacinação & \texttt{CONTATO\_AVE\_SUINO} & Binária (1: Sim, 0: Não, NaN: Ausente) \\
+        Exposição e vacinação & \texttt{VACINA\_COV, VACINA} & Binária (1: Sim, 0: Não, NaN: Ausente) \\
+        Exposição e vacinação & \texttt{MAE\_VAC, M\_AMAMENTA} & Binária (1: Sim, 0: Não, NaN: Ausente) \\
         \hline
     \end{tabular}
     }
@@ -764,7 +764,7 @@ A Tabela \ref{tab:volumetria_janelas} apresenta os tamanhos amostrais de cada pa
     \vspace{0.2cm}
     \begin{tabular}{lccccc}
         \hline
-        \textbf{Janela de Teste} & \textbf{$N$ Treino} & \textbf{$N$ Validação} & \textbf{$N$ Retreino} & \textbf{$N$ Teste} & \textbf{Prev. Teste} \\
+        \textbf{Janela de teste} & \textbf{$N$ treino} & \textbf{$N$ validação} & \textbf{$N$ retreino} & \textbf{$N$ teste} & \textbf{Prev. teste} \\
         \hline
         Verão/2025 & 217.612 & 115.671 & 225.840 & 43.811 & 34,14\% \\
         Outono/2025 & 223.023 & 96.009 & 234.988 & 91.076 & 29,79\% \\
@@ -803,6 +803,6 @@ A Tabela \ref{tab:hiperparametros_otimos} reporta os melhores hiperparâmetros s
     \label{tab:hiperparametros_otimos}
 \end{table}
 
-\textbf{Disponibilidade de dados e código:} Os microdados utilizados são de acesso público e gratuito, disponibilizados pelo Ministério da Saúde no portal OpenDataSUS \cite{sivepgripe}. Todos os experimentos foram executados em ambiente Python 3.13.7 (com \texttt{xgboost 3.1.1}, \texttt{shap 0.50.0}, \texttt{optuna 4.5.0}, \texttt{scikit-learn 1.7.2}, \texttt{pandas 2.3.2} e \texttt{numpy 2.3.3}), adotando semente fixa (\texttt{random\_state = 42}) para a reprodutibilidade do treinamento dos modelos e das amostragens de fundo. Os \textit{notebooks} e \textit{scripts} do \textit{pipeline} completo (pré-processamento, validação \textit{Walk-Forward}, seleção SHAP, \textit{baseline} de Regressão Logística e cálculo das métricas operacionais de triagem) permanecem arquivados no repositório do projeto e podem ser disponibilizados mediante solicitação.
+\textbf{Disponibilidade de dados e código:} Os microdados utilizados são de acesso público e gratuito, disponibilizados pelo Ministério da Saúde no portal OpenDataSUS \cite{sivepgripe}. Todos os experimentos foram executados em ambiente Python 3.13.7 (com \texttt{xgboost 3.1.1}, \texttt{shap 0.50.0}, \texttt{optuna 4.5.0}, \texttt{scikit-learn 1.7.2}, \texttt{pandas 2.3.2} e \texttt{numpy 2.3.3}). Os \textit{notebooks} e \textit{scripts} do \textit{pipeline} completo (pré-processamento, validação \textit{Walk-Forward}, seleção SHAP, \textit{baseline} de Regressão Logística e cálculo das métricas operacionais de triagem) permanecem arquivados no repositório do projeto e podem ser disponibilizados mediante solicitação.
 
 \end{document}
