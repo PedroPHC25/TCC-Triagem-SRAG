@@ -142,9 +142,9 @@
 
 \vspace{1cm}
 
-Agradeço, em primeiro lugar, à minha família e, em especial, aos meus pais, Marcio e Rosimar, pelo apoio incondicional, pela paciência e pelo incentivo constante que tornaram possível a realização desta trajetória.
+Agradeço, em primeiro lugar, à minha família e, em especial, aos meus pais, Marcio e Rosimar, pelo apoio incondicional e pelo incentivo constante que tornaram possível a realização desta trajetória.
 
-Agradeço à FGV EMAp e a todo o seu corpo docente pela formação sólida e exigente ao longo da graduação em Ciência de Dados e Inteligência Artificial. Em especial, manifesto minha profunda gratidão ao CDMC, pelo suporte e pela concessão da bolsa que viabilizou minha formação acadêmica e abriu portas fundamentais para o meu desenvolvimento.
+Agradeço à FGV EMAp e a todo o seu corpo docente pela formação sólida e exigente ao longo da minha graduação. Em especial, manifesto minha profunda gratidão ao CDMC, pelo suporte e pela concessão da bolsa que viabilizou minha formação acadêmica e abriu portas fundamentais para o meu desenvolvimento.
 
 Aos meus amigos e colegas de turma, obrigado pela parceria nos estudos, pelas trocas de ideias e por tornarem a caminhada até aqui mais leve e marcante.
 
@@ -228,7 +228,7 @@ Severe Acute Respiratory Illness (SARI) places substantial pressure on ICU capac
 
 A Síndrome Respiratória Aguda Grave (SRAG) é um dos maiores desafios para a saúde pública no Brasil, exigindo internações rápidas e gerando forte pressão sobre a ocupação de leitos de UTI. Diante disso, este estudo apresenta o desenvolvimento de um modelo preditivo para identificar, logo na admissão hospitalar, quais pacientes têm maior risco de evoluir para casos graves ou óbito. O objetivo é fornecer uma ferramenta de triagem que apoie a tomada de decisão clínica e ajude a otimizar a gestão de recursos hospitalares.
 
-O núcleo do trabalho baseia-se na construção de um modelo utilizando o algoritmo \textit{eXtreme Gradient Boosting} (XGBoost), ajustado sobre dados históricos do sistema SIVEP-Gripe. A escolha desse algoritmo se justifica pelo forte desempenho empírico de modelos baseados em árvores em dados tabulares observado em \textit{benchmarks} recentes \cite{grinsztajn2022tree}, pela sua capacidade de lidar de forma nativa com desafios típicos de bases de saúde pública --- como a alta quantidade de informações faltantes --- e pela disponibilidade de mecanismos de ponderação para o desbalanceamento de classes. A partir de variáveis registradas na notificação --- como idade e sintomas iniciais ---, o modelo busca mapear padrões para gerar uma estimativa de risco para cada paciente.
+O núcleo do trabalho baseia-se na construção de um modelo utilizando o algoritmo \textit{eXtreme Gradient Boosting} (XGBoost), ajustado sobre dados históricos do sistema SIVEP-Gripe. A escolha desse algoritmo se justifica principalmente pelo forte desempenho empírico de modelos baseados em árvores em dados tabulares observado em \textit{benchmarks} recentes \cite{grinsztajn2022tree} e pela sua capacidade de lidar de forma nativa com desafios típicos de bases de saúde pública --- como a alta quantidade de informações faltantes. A partir de variáveis registradas na notificação --- como idade e sintomas iniciais ---, o modelo busca mapear padrões para gerar uma estimativa de risco para cada paciente.
 
 O trabalho contemplou o uso de técnicas de interpretabilidade via valores SHAP (\textit{SHapley Additive exPlanations}). Essa abordagem atuou não apenas de forma complementar, mas como um motor analítico central para explicar as decisões tomadas pelo algoritmo e orientar a seleção de variáveis. Isso torna a ferramenta mais transparente para os profissionais de saúde e permite simplificar o volume de dados necessários no atendimento diário do Sistema Único de Saúde (SUS) para a aplicação do modelo.
 
@@ -372,7 +372,7 @@ Para testar o modelo em uma determinada estação do ano (ex: inverno de 2025), 
     \item \textbf{Treino:} Aprende os padrões iniciais olhando para um ano inteiro (4 estações) imediatamente antes do período de validação.
 \end{itemize}
 
-Definidos os hiperparâmetros, o número de árvores ótimo (\texttt{best\_iteration}, determinado pela parada antecipada na validação) e o limiar de decisão (ajustado na validação a partir de um modelo temporário treinado apenas nas quatro estações de treino interno), o modelo final é retreinado nas quatro estações imediatamente anteriores à estação de teste (que incluem o período de validação) utilizando exatamente o mesmo número de árvores (\texttt{n\_estimators = best\_iteration}) e aplicado ao conjunto de teste com o limiar herdado da validação. Como o modelo é sempre avaliado em um período posterior a todos os dados usados em seu ajuste, esse desenho aproxima as condições reais de uso e permite observar a estabilidade do desempenho ao longo das estações de 2025. Os tamanhos amostrais de cada partição e as prevalências observadas estão detalhados no Apêndice C.
+Definidos os hiperparâmetros, o número de árvores ótimo (\texttt{best\_iteration}, determinado pela parada antecipada na validação) e o limiar de decisão (ajustado na validação a partir de um modelo temporário treinado apenas nas quatro estações de treino interno), o modelo final é retreinado nas quatro estações imediatamente anteriores à estação de teste (que incluem o período de validação) utilizando exatamente o mesmo número de árvores e aplicado ao conjunto de teste com o limiar herdado da validação. Como o modelo é sempre avaliado em um período posterior a todos os dados usados em seu ajuste, esse desenho aproxima as condições reais de uso e permite observar a estabilidade do desempenho ao longo das estações de 2025. Os tamanhos amostrais de cada partição e as prevalências observadas estão detalhados no Apêndice C.
 
 \subsection{Ajuste Fino e Escolha do Limiar}
 
@@ -386,7 +386,7 @@ O ajuste de hiperparâmetros foi executado durante 50 tentativas (\textit{trials
     \vspace{0.2cm}
     \begin{tabular}{lc}
         \hline
-        \textbf{Hiperparâmetro} & \textbf{Faixa de Busca} \\
+        \textbf{Hiperparâmetro} & \textbf{Faixa de busca} \\
         \hline
         \texttt{learning\_rate} & [0,01; 0,3], em escala logarítmica \\
         \texttt{max\_depth} & [2; 5] \\
@@ -415,7 +415,7 @@ foi definido neste trabalho como critério prático de parcimônia. Após essa s
 
 Para avaliar empiricamente o ganho preditivo do XGBoost frente a uma abordagem linear clássica, implementou-se um modelo \textit{baseline} de Regressão Logística com regularização L2 (\textit{solver} \texttt{lbfgs}, até 1.000 iterações). Para assegurar isonomia metodológica, o \textit{baseline} espelhou o protocolo do XGBoost completo em todas as etapas: mesmas 46 variáveis preditoras (62 colunas após codificação \textit{one-hot}), mesma variável alvo (\texttt{ALTO\_RISCO}) e idêntica divisão temporal \textit{Walk-Forward} nas quatro estações de 2025 (quatro estações de treino interno, duas de validação e retreino final nas quatro estações anteriores ao teste).
 
-Como a Regressão Logística não admite valores nulos nativamente e é sensível à escala sob penalização L2, incorporou-se um pré-processamento ajustado estritamente sobre os dados de treino de cada etapa (evitando vazamento de dados): imputação pela mediana combinada à criação de indicadores binários explícitos de ausência (\texttt{SimpleImputer} com \texttt{add\_indicator=True}), seguida de padronização (\texttt{StandardScaler}). A inclusão dos 38 indicadores de ausência (elevando a matriz de entrada da Regressão Logística de 62 para 100 colunas) garantiu que o modelo linear também tivesse acesso ao sinal informativo dos dados faltantes. Os hiperparâmetros --- o inverso da força de regularização $C \in [10^{-4}; 10^2]$ em escala logarítmica e o peso da classe positiva (\texttt{class\_weight}) na mesma faixa de 0,8 a 1,2 $\times$ (negativos/positivos do treino) --- foram otimizados via \textit{Optuna} (TPE, 50 \textit{trials}) maximizando a PR-AUC na validação, com limiar escolhido pela maximização do F1-Score sobre a validação.
+Como a Regressão Logística não admite valores nulos nativamente e é sensível à escala sob penalização L2, incorporou-se um pré-processamento ajustado estritamente sobre os dados de treino de cada etapa: imputação pela mediana combinada à criação de indicadores binários explícitos de ausência (\texttt{SimpleImputer} com \texttt{add\_indicator=True}), seguida de padronização (\texttt{StandardScaler}). A inclusão dos 38 indicadores de ausência (elevando a matriz de entrada da Regressão Logística de 62 para 100 colunas) garantiu que o modelo linear também tivesse acesso ao sinal informativo dos dados faltantes. Os hiperparâmetros --- o inverso da força de regularização $C \in [10^{-4}; 10^2]$ em escala logarítmica e o peso da classe positiva (\texttt{class\_weight}) na mesma faixa de 0,8 a 1,2 $\times$ (negativos/positivos do treino) --- foram otimizados via \textit{Optuna} (TPE, 50 \textit{trials}) maximizando a PR-AUC na validação, com limiar escolhido pela maximização do F1-Score sobre a validação.
 
 % ===================================================
 \newpage
@@ -460,9 +460,9 @@ O modelo XGBoost foi validado ao longo das quatro estações climáticas de 2025
     \label{fig:distribuicao_probabilidade}
 \end{figure}
 
-A Tabela \ref{tab:metricas_globais} resume o desempenho sazonal, juntamente com o tamanho amostral ($N$) e a prevalência observada de alto risco em cada janela de teste. A métrica de \textit{Average Precision} (PR-AUC) apresentou média de 0,5095 (com desvio-padrão descritivo de 0,0216 entre as $n = 4$ estações). Contudo, a aparente queda da PR-AUC entre o verão (0,5410) e as demais estações (0,4932 a 0,5050) não decorre de perda de discriminação por \textit{concept drift}, mas fundamentalmente da redução da prevalência de alto risco --- que recua de 34,14\% no verão para 29,20\%--29,79\% entre outono e primavera. De fato, a AUC-ROC permanece praticamente constante ao longo do ano (0,7011 a 0,7105), e a PR-AUC normalizada pela prevalência (\textit{lift} sobre um classificador aleatório, $\text{PR-AUC}/\text{prevalência}$) é inclusive superior no outono (1,70$\times$), inverno (1,71$\times$) e primavera (1,68$\times$) em relação ao verão (1,59$\times$).
+A Tabela \ref{tab:metricas_globais} resume o desempenho sazonal, juntamente com o tamanho amostral ($N$) e a prevalência observada de alto risco em cada janela de teste. A métrica de \textit{Average Precision} (PR-AUC) apresentou média de 0,5095 (com desvio-padrão descritivo de 0,0216 entre as $n = 4$ estações). A aparente queda da PR-AUC entre o verão (0,5410) e as demais estações (0,4932 a 0,5050) decorre fundamentalmente da redução da prevalência de alto risco --- que recua de 34,14\% no verão para 29,20\%--29,79\% entre outono e primavera. De fato, a AUC-ROC permanece praticamente constante ao longo do ano (0,7011 a 0,7105), e a PR-AUC normalizada pela prevalência (\textit{lift} sobre um classificador aleatório, $\text{PR-AUC}/\text{prevalência}$) é inclusive superior no outono (1,70$\times$), inverno (1,71$\times$) e primavera (1,68$\times$) em relação ao verão (1,59$\times$).
 
-Quanto às métricas dependentes do limiar, o \textit{Recall} médio de 75,55\% indica que, na média das quatro estações, pouco mais de três quartos dos pacientes que necessitaram de UTI ou evoluíram para óbito foram sinalizados na admissão --- superando 75\% no verão (78,96\%) e no outono (77,42\%), mas ficando abaixo desse patamar no inverno (74,54\%) e na primavera (71,28\%). A acurácia média de aproximadamente 0,60 fica abaixo de um classificador trivial de classe majoritária (que apontaria sempre ``baixo risco'' com acurácia próxima a 0,68--0,70), consequência direta do limiar otimizado pelo F1. Ainda mais importante sob a ótica operacional, esse corte sinaliza entre 50,7\% (primavera) e 61,7\% (verão) de todas as internações como alto risco (média de 55,8\%, com precisão em torno de 41\%), taxa excessiva para acionar diretamente a alocação de leitos de UTI.
+Quanto às métricas dependentes do limiar, o \textit{Recall} médio de 75,55\% indica que, na média das quatro estações, pouco mais de três quartos dos pacientes que necessitaram de UTI ou evoluíram para óbito foram sinalizados na admissão. A acurácia média de aproximadamente 0,60 fica abaixo de um classificador trivial de classe majoritária (que apontaria sempre ``baixo risco'' com acurácia próxima a 0,68--0,70), consequência direta do limiar otimizado pelo F1. Ainda mais importante sob a ótica operacional, esse corte sinaliza entre 50,7\% (primavera) e 61,7\% (verão) de todas as internações como alto risco (média de 55,8\%, com precisão em torno de 41\%), taxa excessiva para acionar diretamente a alocação de leitos de UTI.
 
 \begin{table}[htb]
     \centering
@@ -471,7 +471,7 @@ Quanto às métricas dependentes do limiar, o \textit{Recall} médio de 75,55\% 
     \resizebox{\textwidth}{!}{
     \begin{tabular}{lccccccccc}
         \hline
-        \textbf{Janela} & \textbf{$N$ Teste} & \textbf{Prev.} & \textbf{Acurácia} & \textbf{Precisão} & \textbf{Recall} & \textbf{F1-Score} & \textbf{AUC-ROC} & \textbf{PR-AUC} & \textbf{PR-AUC/Prev.} \\
+        \textbf{Janela} & \textbf{$N$ teste} & \textbf{Prev.} & \textbf{Acurácia} & \textbf{Precisão} & \textbf{Recall} & \textbf{F1-Score} & \textbf{AUC-ROC} & \textbf{PR-AUC} & \textbf{PR-AUC/Prev.} \\
         \hline
         Verão & 43.811 & 34,14\% & 0,5811 & 0,4371 & 0,7896 & 0,5627 & 0,7011 & 0,5410 & 1,59$\times$ \\
         Outono & 91.076 & 29,79\% & 0,5913 & 0,4032 & 0,7742 & 0,5302 & 0,7092 & 0,5050 & 1,70$\times$ \\
@@ -485,23 +485,7 @@ Quanto às métricas dependentes do limiar, o \textit{Recall} médio de 75,55\% 
     \label{tab:metricas_globais}
 \end{table}
 
-Por essa razão, a principal contribuição prática do modelo reside no ranqueamento de risco. A análise de calibração por decis das 298.738 predições consolidadas (prevalência agregada de 30,15\%), exibida na Figura \ref{fig:calibracao_decis}, confirmou a ordenação monotônica das predições. No 1º decil (menor risco predito), a taxa real de agravamento foi de apenas 7,6\%, crescendo sem interrupções até atingir 61,1\% de incidência de casos graves no 10º decil (risco máximo). As probabilidades preditas superestimam a taxa observada em todos os decis (por exemplo, cerca de 15\% predito contra 7,6\% observado no 1º decil, e 77,4\% contra 61,1\% no 10º). Esse deslocamento é explicado diretamente pela ponderação da classe positiva via \texttt{scale\_pos\_weight} durante o treinamento: na função de perda logística, multiplicar o peso dos casos positivos por um fator $w$ multiplica aproximadamente por $w$ a razão de chances (\textit{odds}) predita, sem alterar a ordenação dos pacientes. Como a razão entre casos negativos e positivos é de aproximadamente $0{,}68 / 0{,}32 \approx 2{,}1$ (condizente com os valores de \texttt{scale\_pos\_weight} selecionados em torno desse patamar), dividir a razão de chances predita por esse fator converte 15\% em cerca de 7,7\% e 77,4\% em cerca de 62\%, reproduzindo quase exatamente as taxas observadas de 7,6\% e 61,1\%. Os escores brutos do modelo devem, portanto, ser lidos como ordenação de risco, e não como probabilidades absolutas \cite{vancalster2019calibration}; para traduzir esse ranqueamento em pontos de operação plausíveis para triagem hospitalar, a Tabela \ref{tab:metricas_taxa_fixa} reporta valor preditivo positivo (PPV), valor preditivo negativo (NPV), sensibilidade (\textit{recall}), especificidade e \textit{lift} em taxas fixas de alerta (top 10\%, 20\% e 30\% dos escores).
-
-\begin{table}[htb]
-    \centering
-    \caption{Desempenho operacional do modelo XGBoost completo em taxas fixas de alerta sobre as 298.738 internações consolidadas de teste em 2025 (prevalência agregada de 30,15\%).}
-    \vspace{0.2cm}
-    \begin{tabular}{lcccccc}
-        \hline
-        \textbf{Taxa de Alerta} & \textbf{$N$ Alertas} & \textbf{PPV} & \textbf{NPV} & \textbf{Recall} & \textbf{Especificidade} & \textbf{Lift} \\
-        \hline
-        Top 10\% (escore $\ge$ 0,707) & 29.874 & 61,11\% & 73,29\% & 20,27\% & 94,43\% & 2,03$\times$ \\
-        Top 20\% (escore $\ge$ 0,625) & 59.748 & 54,28\% & 75,89\% & 36,01\% & 86,91\% & 1,80$\times$ \\
-        Top 30\% (escore $\ge$ 0,563) & 89.621 & 49,69\% & 78,23\% & 49,45\% & 78,39\% & 1,65$\times$ \\
-        \hline
-    \end{tabular}
-    \label{tab:metricas_taxa_fixa}
-\end{table}
+Por essa razão, a principal contribuição prática do modelo reside no ranqueamento de risco. A análise de calibração por decis das 298.738 predições consolidadas (prevalência agregada de 30,15\%), exibida na Figura \ref{fig:calibracao_decis}, confirmou a ordenação monotônica das predições. No 1º decil (menor risco predito), a taxa real de agravamento foi de apenas 7,6\%, crescendo sem interrupções até atingir 61,1\% de incidência de casos graves no 10º decil (risco máximo). As probabilidades preditas superestimam a taxa observada em todos os decis (por exemplo, cerca de 15\% predito contra 7,6\% observado no 1º decil, e 77,4\% contra 61,1\% no 10º). Esse deslocamento é explicado diretamente pela ponderação da classe positiva via \texttt{scale\_pos\_weight} durante o treinamento: na função de perda logística, multiplicar o peso dos casos positivos por um fator $w$ multiplica aproximadamente por $w$ a razão de chances (\textit{odds}) predita, sem alterar a ordenação dos pacientes. Os escores brutos do modelo devem, portanto, ser lidos como ordenação de risco, e não como probabilidades absolutas \cite{vancalster2019calibration}; para traduzir esse ranqueamento em pontos de operação plausíveis para triagem hospitalar, a Tabela \ref{tab:metricas_taxa_fixa} reporta valor preditivo positivo (PPV), valor preditivo negativo (NPV), sensibilidade (\textit{recall}), especificidade e \textit{lift} em taxas fixas de alerta (top 10\%, 20\% e 30\% dos escores).
 
 \begin{figure}[htb]
     \centering
@@ -510,9 +494,27 @@ Por essa razão, a principal contribuição prática do modelo reside no ranquea
     \label{fig:calibracao_decis}
 \end{figure}
 
+\begin{table}[htb]
+    \centering
+    \caption{Desempenho operacional do modelo XGBoost completo em taxas fixas de alerta sobre as 298.738 internações consolidadas de teste em 2025 (prevalência agregada de 30,15\%).}
+    \vspace{0.2cm}
+    \resizebox{\textwidth}{!}{
+    \begin{tabular}{lcccccc}
+        \hline
+        \textbf{Taxa de alerta} & \textbf{$N$ alertas} & \textbf{PPV} & \textbf{NPV} & \textbf{Recall} & \textbf{Especificidade} & \textbf{Lift} \\
+        \hline
+        Top 10\% (escore $\ge$ 0,707) & 29.874 & 61,11\% & 73,29\% & 20,27\% & 94,43\% & 2,03$\times$ \\
+        Top 20\% (escore $\ge$ 0,625) & 59.748 & 54,28\% & 75,89\% & 36,01\% & 86,91\% & 1,80$\times$ \\
+        Top 30\% (escore $\ge$ 0,563) & 89.621 & 49,69\% & 78,23\% & 49,45\% & 78,39\% & 1,65$\times$ \\
+        \hline
+    \end{tabular}
+    }
+    \label{tab:metricas_taxa_fixa}
+\end{table}
+
 \subsection{Impacto da Redução de Variáveis}
 
-O processo de filtragem utilizando o método SHAP conseguiu reduzir o modelo original de 46 variáveis (62 colunas) para 17 a 19 colunas, dependendo da estação climática do ano. Como parte dessas colunas corresponde a indicadoras (\textit{dummies}) isoladas de um mesmo atributo nominal (por exemplo, \texttt{REGIAO\_SUL}, \texttt{REGIAO\_NORDESTE} e \texttt{REGIAO\_SUDESTE}), os modelos reduzidos utilizam efetivamente entre 15 e 17 campos originais da ficha --- dos quais três (\texttt{REGIAO}, \texttt{MES} e \texttt{CS\_RACA}) são campos administrativos ou demográficos já registrados no sistema, e não itens adicionais de coleta clínica à beira-leito. A Tabela \ref{tab:impacto_reducao} compara as métricas essenciais de desempenho do modelo completo contra a sua versão reduzida em cada janela de teste de 2025.
+O processo de filtragem utilizando o método SHAP conseguiu reduzir o modelo original de 46 variáveis (62 colunas) para 17 a 19 colunas, dependendo da estação climática do ano. Como parte dessas colunas corresponde a indicadoras isoladas de um mesmo atributo nominal (por exemplo, \texttt{REGIAO\_SUL}, \texttt{REGIAO\_NORDESTE} e \texttt{REGIAO\_SUDESTE}), os modelos reduzidos utilizam efetivamente entre 15 e 17 campos originais da ficha. A Tabela \ref{tab:impacto_reducao} compara as métricas essenciais de desempenho do modelo completo contra a sua versão reduzida em cada janela de teste de 2025.
 
 \begin{table}[htb]
     \centering
@@ -521,7 +523,7 @@ O processo de filtragem utilizando o método SHAP conseguiu reduzir o modelo ori
     \resizebox{\textwidth}{!}{
     \begin{tabular}{lccccccc}
         \hline
-        \textbf{Estação} & \textbf{Qtd. Colunas} & \textbf{PR-AUC (Comp.)} & \textbf{PR-AUC (Reduz.)} & \textbf{$\Delta$ PR-AUC} & \textbf{Recall (Comp.)} & \textbf{Recall (Reduz.)} & \textbf{$\Delta$ Recall} \\
+        \textbf{Estação} & \textbf{Qtd. colunas} & \textbf{PR-AUC (comp.)} & \textbf{PR-AUC (reduz.)} & \textbf{$\Delta$ PR-AUC} & \textbf{Recall (comp.)} & \textbf{Recall (reduz.)} & \textbf{$\Delta$ Recall} \\
         \hline
         Verão & 19 & 0,5410 & 0,5164 & -0,0246 & 0,7896 & 0,8214 & +0,0318 \\
         Outono & 18 & 0,5050 & 0,4859 & -0,0191 & 0,7742 & 0,7321 & -0,0421 \\
@@ -533,7 +535,7 @@ O processo de filtragem utilizando o método SHAP conseguiu reduzir o modelo ori
     \label{tab:impacto_reducao}
 \end{table}
 
-Os resultados indicam que a perda na métrica principal de ordenação (\textit{Average Precision}) decorrente do descarte de mais da metade das colunas foi contida, recuando entre 1,9 e 2,5 pontos percentuais. Em relação à sensibilidade (\textit{Recall}), observou-se queda em três das quatro estações (redução máxima de 4,2 pontos percentuais no outono) e ganho no verão (+3,2 p.p.), mantendo-se acima de 69\% em todas as janelas. Ressalta-se, contudo, que a comparação direta de \textit{Recall} entre os modelos completo e reduzido na Tabela \ref{tab:impacto_reducao} não é estritamente equivalente (\textit{like-for-like}), pois cada modelo opera com seu próprio limiar ótimo pelo F1 na validação; assim, as diferenças de \textit{Recall} refletem tanto mudanças no ponto de corte quanto na qualidade do modelo, devendo a avaliação comparativa apoiar-se prioritariamente nas métricas independentes de limiar (PR-AUC e AUC-ROC). Essa estabilidade indica que a seleção guiada pelo SHAP preservou a maior parte do sinal preditivo, tornando viável uma versão mais enxuta da ferramenta.
+Os resultados indicam que a perda na métrica principal de ordenação (\textit{Average Precision}) decorrente do descarte de mais da metade das colunas foi contida, recuando entre 1,9 e 2,5 pontos percentuais. Em relação ao \textit{Recall}, observou-se queda em três das quatro estações (redução máxima de 4,2 pontos percentuais no outono) e ganho no verão (+3,2 p.p.), mantendo-se acima de 69\% em todas as janelas. Ressalta-se, contudo, que a comparação direta de \textit{Recall} entre os modelos completo e reduzido na Tabela \ref{tab:impacto_reducao} não é estritamente equivalente (\textit{like-for-like}), pois cada modelo opera com seu próprio limiar ótimo pelo F1 na validação; assim, as diferenças de \textit{Recall} refletem tanto mudanças no ponto de corte quanto na qualidade do modelo, devendo a avaliação comparativa apoiar-se prioritariamente nas métricas independentes de limiar (PR-AUC e AUC-ROC). Essa estabilidade indica que a seleção guiada pelo SHAP preservou a maior parte do sinal preditivo, tornando viável uma versão mais enxuta da ferramenta.
 
 \subsection{Comparação com o Baseline de Regressão Logística}
 
